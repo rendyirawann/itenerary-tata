@@ -60,15 +60,19 @@ class TripService
         $trip->delete();
     }
 
-    /** Tambah satu hari di akhir trip. */
+    /** Tambah satu hari di akhir trip; tanggal pulang ikut maju sehari. */
     public function addDay(Trip $trip, ?string $title = null): TripDay
     {
-        $position = (int) $trip->days()->max('position') + 1;
+        return DB::transaction(function () use ($trip, $title): TripDay {
+            $position = (int) $trip->days()->max('position') + 1;
 
-        /** @var TripDay $day */
-        $day = $trip->days()->create(['position' => $position, 'title' => $title]);
+            /** @var TripDay $day */
+            $day = $trip->days()->create(['position' => $position, 'title' => $title]);
 
-        return $day;
+            $this->syncEndDate($trip);
+
+            return $day;
+        });
     }
 
     /**
@@ -85,6 +89,10 @@ class TripService
                     $remaining->update(['position' => $index + 1]);
                 }
             });
+
+            // Tanggal pulang dipendekkan supaya hari yang dihapus tidak dibuat
+            // ulang oleh ensureDays() saat trip diubah lagi.
+            $this->syncEndDate($trip);
 
             // Nomor hari bergeser, jadi tanggal (dan pengingat) ikut bergeser.
             $this->reminders->syncTrip($trip->fresh() ?? $trip);
@@ -115,6 +123,20 @@ class TripService
     }
 
     /** Pastikan trip punya minimal $count hari (dibatasi max_days). */
+    /**
+     * Samakan tanggal pulang dengan jumlah hari (tanggal Day N = berangkat + N - 1),
+     * supaya rentang tanggal di header selalu cocok dengan daftar hari.
+     */
+    private function syncEndDate(Trip $trip): void
+    {
+        if ($trip->start_date === null) {
+            return;
+        }
+
+        $count = max(1, $trip->days()->count());
+        $trip->update(['end_date' => $trip->start_date->copy()->addDays($count - 1)]);
+    }
+
     private function ensureDays(Trip $trip, int $count): void
     {
         $count = max(1, min($count, (int) config('itinerary.max_days', 60)));

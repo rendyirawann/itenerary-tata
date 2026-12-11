@@ -122,6 +122,10 @@
                         <button type="button" x-show="trip.can.update" class="btn-icon !size-10" @click="editDay(day)" aria-label="Ubah hari">
                             <x-icon name="pencil" class="size-4" />
                         </button>
+                        <button type="button" x-show="trip.can.update && trip.days.length > 1" class="btn-icon !size-10 text-rose-600 hover:bg-rose-50"
+                                @click="deleteDay(day)" :aria-label="'Hapus Day ' + day.position">
+                            <x-icon name="trash" class="size-4" />
+                        </button>
                     </div>
 
                     <div class="mb-4 flex items-center gap-3" x-show="day.activities.length">
@@ -188,11 +192,17 @@
                                                 <button type="button" class="text-sm font-extrabold text-brand-600" @click="newExpense(a)" x-show="trip.can.update">+ Catat</button>
                                             </div>
                                             <template x-for="e in a.expenses" :key="e.id">
-                                                <button type="button" class="flex w-full items-center gap-2 rounded-xl px-2 py-2 text-left text-sm hover:bg-white" @click="editExpense(e)">
-                                                    <span x-text="e.category_emoji"></span>
-                                                    <span class="min-w-0 flex-1 truncate font-semibold" x-text="e.title"></span>
-                                                    <span class="font-extrabold tabular-nums" x-text="rupiah(e.amount)"></span>
-                                                </button>
+                                                <div class="flex items-center gap-1">
+                                                    <button type="button" class="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2 py-2 text-left text-sm hover:bg-white" @click="editExpense(e)">
+                                                        <span x-text="e.category_emoji"></span>
+                                                        <span class="min-w-0 flex-1 truncate font-semibold" x-text="e.title"></span>
+                                                        <span class="font-extrabold tabular-nums" x-text="rupiah(e.amount)"></span>
+                                                    </button>
+                                                    <button type="button" class="btn-icon !size-9 shrink-0 text-rose-600 hover:bg-rose-50" x-show="trip.can.update"
+                                                            @click="deleteExpense(e)" :aria-label="'Hapus pengeluaran ' + e.title">
+                                                        <x-icon name="trash" class="size-4" />
+                                                    </button>
+                                                </div>
                                             </template>
                                             <p class="px-2 text-sm text-muted" x-show="!a.expenses.length">Belum ada pengeluaran.</p>
                                             <div class="mt-1 flex justify-between border-t border-dashed border-brand-200 px-2 pt-2 text-sm" x-show="a.expenses.length || a.estimated_cost">
@@ -298,14 +308,20 @@
                     <span class="chip" x-text="allExpenses.length + ' catatan'"></span>
                 </div>
                 <template x-for="e in allExpenses" :key="e.id">
-                    <button type="button" class="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left hover:bg-brand-50" @click="editExpense(e)">
-                        <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-xl" x-text="e.category_emoji"></span>
-                        <span class="min-w-0 flex-1">
-                            <span class="block truncate font-bold" x-text="e.title"></span>
-                            <span class="block truncate text-xs text-muted" x-text="e.activity ? e.activity.title : 'Pengeluaran umum'"></span>
-                        </span>
-                        <span class="font-extrabold tabular-nums" x-text="rupiah(e.amount)"></span>
-                    </button>
+                    <div class="flex items-center gap-1 pr-1">
+                        <button type="button" class="flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-3 py-3 text-left hover:bg-brand-50" @click="editExpense(e)">
+                            <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-xl" x-text="e.category_emoji"></span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate font-bold" x-text="e.title"></span>
+                                <span class="block truncate text-xs text-muted" x-text="e.activity ? e.activity.title : 'Pengeluaran umum'"></span>
+                            </span>
+                            <span class="font-extrabold tabular-nums" x-text="rupiah(e.amount)"></span>
+                        </button>
+                        <button type="button" class="btn-icon !size-10 shrink-0 text-rose-600 hover:bg-rose-50" x-show="trip.can.update"
+                                @click="deleteExpense(e)" :aria-label="'Hapus pengeluaran ' + e.title">
+                            <x-icon name="trash" class="size-4" />
+                        </button>
+                    </div>
                 </template>
                 <p class="px-3 pb-4 text-sm text-muted" x-show="!allExpenses.length">Belum ada pengeluaran yang dicatat.</p>
             </div>
@@ -524,6 +540,14 @@
                     <a :href="dayRoute(day)" target="_blank" rel="noopener" class="flex items-center gap-3 rounded-2xl px-3 py-3 font-bold hover:bg-brand-50" x-show="day && dayRoute(day)">
                         <x-icon name="route" class="text-brand-500" /> Rute Day <span x-text="day?.position"></span> di Google Maps
                     </a>
+                    <form method="POST" action="{{ route('trips.destroy', $trip) }}" x-show="trip.can.delete" class="border-t border-brand-50 pt-1"
+                          x-confirm="{ title: 'Hapus trip ini?', message: '&quot;' + trip.title + '&quot; beserta semua jadwal & pengeluarannya akan dihapus permanen.', confirmLabel: 'Hapus trip' }">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left font-bold text-rose-600 hover:bg-rose-50">
+                            <x-icon name="trash" /> Hapus trip
+                        </button>
+                    </form>
                 </nav>
             </div>
         </template>
