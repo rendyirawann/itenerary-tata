@@ -104,7 +104,7 @@ class BrandingService
 
         $single = $words[0] ?? 'A';
 
-        // "StarterTemp" -> "ST" by picking up the internal capital letters.
+        // "MailSync" -> "MS" by picking up the internal capital letters.
         if (preg_match_all('/\p{Lu}/u', $single, $m) && count($m[0]) >= 2) {
             return Str::upper($m[0][0] . $m[0][1]);
         }
@@ -113,18 +113,17 @@ class BrandingService
     }
 
     /**
-     * Deterministic two-stop gradient derived from the name.
+     * Palet brand (pink). Dulu diturunkan dari hash nama; kini tetap agar
+     * aset yang dibuat ulang dari Settings selalu serasi dengan tema aplikasi.
      *
      * @return array{primary:string,secondary:string,accent:string}
      */
     public function palette(string $appName): array
     {
-        $hue = hexdec(substr(md5(Str::lower($appName)), 0, 4)) % 360;
-
         return [
-            'primary' => $this->hslToHex($hue, 72, 55),
-            'secondary' => $this->hslToHex(($hue + 38) % 360, 76, 46),
-            'accent' => $this->hslToHex(($hue + 18) % 360, 90, 68),
+            'primary' => '#F472B6',
+            'secondary' => '#DB2777',
+            'accent' => '#FBCFE8',
         ];
     }
 
@@ -182,7 +181,7 @@ class BrandingService
                 ['src' => '/' . self::DIR . '/icon-192.png', 'sizes' => '192x192', 'type' => 'image/png'],
                 ['src' => '/' . self::DIR . '/icon-512.png', 'sizes' => '512x512', 'type' => 'image/png'],
             ],
-            'theme_color' => $palette['primary'],
+            'theme_color' => $palette['secondary'],
             'background_color' => '#ffffff',
             'display' => 'standalone',
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
@@ -421,7 +420,7 @@ class BrandingService
             $white = imagecolorallocate($img, 255, 255, 255);
             $muted = imagecolorallocatealpha($img, 255, 255, 255, 40);
             @imagettftext($img, 62, 0, 428, 315, $white, $font, Str::limit($appName, 18, ''));
-            @imagettftext($img, 26, 0, 432, 372, $muted, $font, 'Admin Dashboard');
+            @imagettftext($img, 26, 0, 432, 372, $muted, $font, (string) config('seo.tagline'));
         }
 
         return $img;
@@ -441,30 +440,5 @@ class BrandingService
             (int) hexdec(substr($hex, 2, 2)),
             (int) hexdec(substr($hex, 4, 2)),
         ];
-    }
-
-    private function hslToHex(float $h, float $s, float $l): string
-    {
-        $s /= 100;
-        $l /= 100;
-        $c = (1 - abs(2 * $l - 1)) * $s;
-        $x = $c * (1 - abs(fmod($h / 60, 2) - 1));
-        $m = $l - $c / 2;
-
-        [$r, $g, $b] = match (true) {
-            $h < 60 => [$c, $x, 0.0],
-            $h < 120 => [$x, $c, 0.0],
-            $h < 180 => [0.0, $c, $x],
-            $h < 240 => [0.0, $x, $c],
-            $h < 300 => [$x, 0.0, $c],
-            default => [$c, 0.0, $x],
-        };
-
-        return sprintf(
-            '#%02x%02x%02x',
-            (int) round(($r + $m) * 255),
-            (int) round(($g + $m) * 255),
-            (int) round(($b + $m) * 255),
-        );
     }
 }

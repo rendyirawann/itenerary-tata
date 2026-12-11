@@ -1,0 +1,17 @@
+{
+    "name": "Itenerary Tata",
+    "short_name": "Itenerary Tata",
+    "description": "Planner trip pribadi untuk menyusun jadwal harian, lokasi, budget, dan pengeluaran perjalanan, lengkap dengan checklist dan pengingat.",
+    "lang": "id",
+    "start_url": "/trips?source=pwa",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "portrait",
+    "theme_color": "#DB2777",
+    "background_color": "#FFFFFF",
+    "icons": [
+        { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "/maskable-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}

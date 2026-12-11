@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 372 144" width="372" height="144" role="img" aria-label="Itenerary Tata">
+  <defs>
+    <linearGradient id="it-bg-l" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F472B6"/>
+      <stop offset="1" stop-color="#DB2777"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(8 8) scale(0.25)">
+    <rect width="512" height="512" rx="116" fill="url(#it-bg-l)"/>
+    <path d="M256 92C186 92 132 146 132 214c0 89 101 183 115 195a14 14 0 0 0 18 0c14-12 115-106 115-195 0-68-54-122-124-122Z" fill="#fff"/>
+    <g transform="translate(190.4 145) scale(5.47)"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#DB2777"/></g>
+    <g transform="translate(376 74) scale(2.4)" opacity=".95"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#fff"/></g>
+  </g>
+  <text x="156" y="68" font-family="Nunito, 'Segoe UI', system-ui, -apple-system, Arial, sans-serif" font-size="46" font-weight="800" fill="#FFFFFF" letter-spacing="-0.5">Itenerary</text>
+  <text x="156" y="118" font-family="Nunito, 'Segoe UI', system-ui, -apple-system, Arial, sans-serif" font-size="46" font-weight="800" fill="#FBCFE8" letter-spacing="-0.5">Tata</text>
+  <g transform="translate(250 84) scale(1.45)"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#F472B6"/></g>
+</svg>
