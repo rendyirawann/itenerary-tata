@@ -25,18 +25,18 @@ Route::middleware('guest')->group(function () {
     // toggle takes effect without a deploy.
     Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
     Route::post('/register', [RegisteredUserController::class, 'store'])
-        ->middleware('throttle:password');
+        ->middleware(['throttle:password', 'antispam']);
 
     // --- LOGIN ---
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])
-        ->middleware('throttle:login');
+        ->middleware(['throttle:login', 'antispam']);
 
     // --- FORGOT PASSWORD ---
     Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
     Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
-        ->middleware('throttle:password')
+        ->middleware(['throttle:password', 'antispam'])
         ->name('password.email');
 
     // --- RESET PASSWORD ---

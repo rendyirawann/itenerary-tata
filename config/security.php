@@ -59,6 +59,25 @@ return [
     |--------------------------------------------------------------------------
     */
 
+    /*
+    | Anti-spam form publik (login, daftar, lupa password).
+    |  - honeypot_field : input tersembunyi; bot yang mengisinya ditolak diam-diam.
+    |  - min_seconds    : form yang dikirim lebih cepat dari ini dianggap bot.
+    */
+    'spam' => [
+        'honeypot_field' => env('SPAM_HONEYPOT_FIELD', 'website'),
+        'min_seconds' => (int) env('SPAM_MIN_SECONDS', 3),
+    ],
+
+    /*
+    | Cloudflare Turnstile (opsional, nonaktif secara default).
+    */
+    'turnstile' => [
+        'enabled' => (bool) env('TURNSTILE_ENABLED', false),
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret_key' => env('TURNSTILE_SECRET_KEY'),
+    ],
+
     'rate_limits' => [
         // Whole-app guard against scraping / flooding, keyed by user or IP.
         'web' => (int) env('RATE_LIMIT_WEB', 300),

@@ -92,20 +92,22 @@ class SecurityHeaders
         $places = 'https://places.googleapis.com ' . rtrim((string) config('itinerary.maps.photon_url'), '/');
         $dev = app()->environment('local') ? $this->viteDevHosts() : '';
         $sockets = $this->websocketHosts();
+        // Cloudflare Turnstile hanya diizinkan bila diaktifkan.
+        $turnstile = config('security.turnstile.enabled') ? ' https://challenges.cloudflare.com' : '';
 
         $directives = [
             "default-src 'self'",
             // 'unsafe-eval' dibutuhkan Alpine.js (evaluasi ekspresi x-data) dan
             // beberapa plugin tema admin.
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' {$cdn} {$maps}{$dev}{$extra}",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' {$cdn} {$maps}{$turnstile}{$dev}{$extra}",
             "style-src 'self' 'unsafe-inline' https:{$dev}{$extra}",
             "img-src 'self' data: blob: https:",
             "font-src 'self' data: https:",
             "media-src 'self' data: blob: https:",
-            "connect-src 'self' {$sockets} {$maps} {$places}{$dev}{$extra}",
+            "connect-src 'self' {$sockets} {$maps} {$places}{$turnstile}{$dev}{$extra}",
             "worker-src 'self' blob:",
             "manifest-src 'self'",
-            "frame-src 'self' https://www.google.com https://maps.google.com{$extra}",
+            "frame-src 'self' https://www.google.com https://maps.google.com{$turnstile}{$extra}",
             "frame-ancestors 'self'",
             "form-action 'self'",
             "base-uri 'self'",
@@ -140,7 +142,9 @@ class SecurityHeaders
     /** Vite dev server (npm run dev) — hanya di APP_ENV=local. */
     private function viteDevHosts(): string
     {
-        return ' http://localhost:5173 ws://localhost:5173 http://127.0.0.1:5173 ws://127.0.0.1:5173 http://[::1]:5173 ws://[::1]:5173';
+        // CSP tidak menerima alamat IPv6 literal ([::1]); karena itu Vite
+        // dipaksa listen di 127.0.0.1 (lihat vite.config.js).
+        return ' http://localhost:5173 ws://localhost:5173 http://127.0.0.1:5173 ws://127.0.0.1:5173';
     }
 
     /**
