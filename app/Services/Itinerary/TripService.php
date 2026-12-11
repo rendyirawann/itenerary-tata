@@ -77,7 +77,7 @@ class TripService
     public function deleteDay(TripDay $day): void
     {
         DB::transaction(function () use ($day): void {
-            $trip = $day->trip;
+            $trip = $day->loadMissing('trip')->trip;
             $day->delete();
 
             $trip->days()->get()->each(function (TripDay $remaining, int $index): void {
