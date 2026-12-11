@@ -1,0 +1,28 @@
+# Changelog
+
+Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
+
+## [1.0.0] — 2026-12-11
+
+### Ditambahkan
+- Aplikasi **Itenerary Tata**: trip, jadwal per hari otomatis, kegiatan tanpa batas (jam, lokasi dari → ke, kategori, estimasi biaya, catatan), checklist selesai, catatan pengeluaran per kegiatan/umum, budget trip, dan teman trip.
+- Pencarian lokasi Google Places (opsional) / OpenStreetMap Photon, dengan input manual dan link rute Google Maps.
+- Pengingat: scheduler `itinerary:send-reminders`, Web Push (service worker), lonceng notifikasi, email opsional, ekspor kalender `.ics` dengan alarm, dan zona waktu per trip.
+- UI mobile-first pink-putih bertema hati (Tailwind v4 + Alpine via Vite), semua dropdown bisa dicari, ramah Safari/iOS, bisa dipasang ke Layar Utama (PWA).
+- Logo, favicon, ikon aplikasi, gambar OG, dan `site.webmanifest` baru.
+- SEO: meta lengkap, JSON-LD, `robots.txt` & `sitemap.xml` dinamis, noindex untuk halaman privat & non-production.
+- Halaman error mandiri 400–504 berbahasa Indonesia; format error JSON konsisten.
+- Anti-spam (honeypot, jebakan waktu, Turnstile opsional), refresh token CSRF, kanal log `security`.
+- Seeder Superadmin (Tata) yang membaca kredensial dari `.env`, plus `SampleTripSeeder` dari catatan perjalanan.
+- Feature test (39 test), Pint, Larastan level 5, ESLint + Prettier.
+- Dokumentasi: README, DEPLOYMENT, ARCHITECTURE, DATABASE, SECURITY.
+
+### Diubah
+- Identitas aplikasi dari template dasar menjadi Itenerary Tata (nama, locale `id`, zona waktu Asia/Jakarta).
+- Halaman login/daftar/lupa password pindah ke `/login`, `/register`, `/forgot-password` (alamat `/admin/...` lama dialihkan permanen).
+- Setelah login diarahkan ke **Trip saya**; panel admin tetap di `/admin/dashboard` dengan tema pink.
+- Header keamanan & CSP disesuaikan (tanpa CORP ketat, host websocket eksplisit) agar aman di Safari.
+
+### Keamanan
+- Dependency Composer diperbarui dalam batas versi: `composer audit` dari 131 advisory menjadi 0. `npm audit --omit=dev`: 0.
+- Password seeder bawaan template yang tertulis di kode dihapus.
