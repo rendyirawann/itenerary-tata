@@ -37,6 +37,12 @@ Route::withoutMiddleware(['throttle:web'])->group(function () {
     Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
 });
 
+// Token CSRF segar untuk tab yang lama terbuka (mencegah error 419 di HP).
+Route::get('/session/token', fn () => response()
+    ->json(['token' => csrf_token()])
+    ->header('Cache-Control', 'no-store, private'))
+    ->name('session.token');
+
 /*
 |--------------------------------------------------------------------------
 | Aplikasi trip (login)

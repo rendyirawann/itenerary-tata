@@ -10,6 +10,7 @@ use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
@@ -33,6 +34,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Nama hari/bulan & "x menit lalu" dalam Bahasa Indonesia.
+        Carbon::setLocale((string) config('app.locale'));
+
         $this->configureUrls();
         $this->configureModels();
         $this->configureAuthorization();

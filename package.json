@@ -19,6 +19,7 @@
         "vite": "^7.0.7"
     },
     "dependencies": {
+        "@fontsource-variable/nunito": "^5.3.1",
         "alpinejs": "^3.15.8"
     }
 }

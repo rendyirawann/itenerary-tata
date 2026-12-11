@@ -22,3 +22,6 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Artefak uji browser lokal
+/.playwright-mcp

@@ -118,9 +118,14 @@ class TripController extends Controller
         ]);
     }
 
-    public function update(UpdateTripRequest $request, Trip $trip): RedirectResponse
+    public function update(UpdateTripRequest $request, Trip $trip): RedirectResponse|JsonResponse
     {
         $this->trips->update($trip, $request->tripData());
+
+        // Ubah budget dari halaman trip (AJAX) cukup mengembalikan payload terbaru.
+        if ($request->expectsJson()) {
+            return $this->tripResponse($trip, 'Budget trip disimpan.');
+        }
 
         return redirect()
             ->route('trips.show', $trip)

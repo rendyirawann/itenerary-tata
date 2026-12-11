@@ -1,51 +1,33 @@
-@extends('auth.app')
+@extends('layouts.auth')
 
 @section('title', 'Lupa Password')
+@section('meta_description', 'Atur ulang password akun ' . $brand['name'] . '.')
 
 @section('content')
-    <div class="auth-card">
-        <div class="auth-card__brand">
-            <img src="{{ $brand['logo_url'] }}" alt="" width="56" height="56" />
+    <h1 class="text-2xl font-black text-brand-950">Lupa password? 🔑</h1>
+    <p class="mt-1 text-muted">Masukkan email akunmu, kami kirimkan link untuk membuat password baru.</p>
+
+    @if (session('status'))
+        <div class="mt-5 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-800" role="status">
+            {{ session('status') }}
+        </div>
+    @endif
+
+    <form method="POST" action="{{ route('password.email') }}" class="mt-6 space-y-4" novalidate x-data="{ busy: false }" @submit="busy = true">
+        @csrf
+        <x-antispam />
+
+        <div>
+            <label for="email" class="label">Email</label>
+            <input id="email" name="email" type="email" value="{{ old('email') }}" required
+                   class="input @error('email') is-invalid @enderror" autocomplete="email" autocapitalize="none" spellcheck="false" inputmode="email" enterkeyhint="send" />
+            <x-field-error name="email" />
         </div>
 
-        <h1 class="auth-card__title">Lupa kata sandi?</h1>
-        <p class="auth-card__subtitle">
-            Masukkan email akun Anda, kami akan mengirimkan tautan untuk mengatur ulang kata sandi.
-        </p>
+        <button type="submit" class="btn-primary w-full" :disabled="busy">Kirim link reset</button>
+    </form>
 
-        @if (session('status'))
-            <div class="auth-alert" role="status"
-                style="background: rgba(34,197,94,.14); border-color: rgba(74,222,128,.38); color:#bbf7d0;">
-                <i class="ki-outline ki-shield-tick fs-4 mt-1" aria-hidden="true"></i>
-                <span>{{ session('status') }}</span>
-            </div>
-        @endif
-
-        @if ($errors->any())
-            <div class="auth-alert" role="alert">
-                <i class="ki-outline ki-shield-cross fs-4 mt-1" aria-hidden="true"></i>
-                <span>{{ $errors->first() }}</span>
-            </div>
-        @endif
-
-        <form method="POST" action="{{ route('password.email') }}">
-            @csrf
-
-            <div class="auth-field">
-                <label class="auth-label" for="reset-email">Alamat email</label>
-                <div class="auth-input-wrap">
-                    <input type="email" name="email" id="reset-email" class="auth-input"
-                        value="{{ old('email') }}" placeholder="nama@perusahaan.com"
-                        autocomplete="email" required
-                        @if ($errors->has('email')) aria-invalid="true" @endif />
-                </div>
-            </div>
-
-            <button type="submit" class="auth-submit">Kirim tautan reset</button>
-        </form>
-
-        <p class="auth-foot">
-            <a href="{{ route('login') }}" class="text-decoration-none" style="color: #a5b4fc;">Kembali ke halaman masuk</a>
-        </p>
-    </div>
+    <p class="mt-6 text-center text-sm text-muted">
+        Ingat lagi? <a href="{{ route('login') }}" class="font-extrabold text-brand-600">Kembali masuk</a>
+    </p>
 @endsection
