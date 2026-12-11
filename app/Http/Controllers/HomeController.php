@@ -2,15 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 /**
- * Beranda publik: penjelasan singkat aplikasi + tombol masuk.
+ * Beranda bukan halaman publik: aplikasi ini khusus Tata, jadi pengunjung
+ * selalu diminta masuk dulu, dan yang sudah masuk dibawa ke menu pilihan.
  */
 class HomeController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(Request $request): RedirectResponse
     {
-        return view('home');
+        return $request->user() !== null
+            ? redirect()->route('portal')
+            : redirect()->route('login');
     }
 }

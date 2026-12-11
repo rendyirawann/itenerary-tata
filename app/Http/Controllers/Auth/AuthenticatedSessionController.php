@@ -63,11 +63,11 @@ class AuthenticatedSessionController extends Controller
             return response()->json([
                 'status' => 'success',
                 'message' => 'Login berhasil, mengalihkan...',
-                'redirect' => route('trips.index'),
+                'redirect' => $request->session()->pull('url.intended', route('portal')),
             ]);
         }
 
-        return redirect()->intended(route('trips.index'));
+        return redirect()->intended(route('portal'));
     }
 
     public function destroy(Request $request): RedirectResponse

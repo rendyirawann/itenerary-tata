@@ -4,6 +4,9 @@ Planner trip pribadi (untuk Tata) berbasis Laravel 12. Pengguna utama membuka ap
 
 ## Ringkasan produk
 
+- **Khusus Tata, semua halaman wajib login.** Alur: `/` → `/admin/login` → `/menu`.
+  - `/menu` adalah pilihan ala profil Netflix: Trip Saya, Panel Admin, atau Trip Baru (`PortalController`). Non-admin langsung ke `/trips`.
+  - Tidak ada halaman publik. `robots.txt` menolak semua, `sitemap.xml` kosong.
 - Trip → hari (Day 1, Day 2, … dibuat otomatis dari tanggal) → kegiatan tanpa batas.
 - Kegiatan punya jam mulai/selesai, lokasi dari → ke (Google Places / Photon / manual), kategori, estimasi biaya, catatan, centang selesai, dan pengingat.
 - Pengeluaran banyak per kegiatan atau umum; budget per trip; ringkasan dihitung di server (`TripService::summary`).

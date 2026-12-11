@@ -68,7 +68,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: []);
 
         $middleware->redirectGuestsTo(fn () => route('login'));
-        $middleware->redirectUsersTo(fn () => route('trips.index'));
+        $middleware->redirectUsersTo(fn () => route('portal'));
 
         // Proxy tepercaya dibaca dari config/trustedproxy.php (TRUSTED_PROXIES)
         // oleh middleware TrustProxies bawaan.

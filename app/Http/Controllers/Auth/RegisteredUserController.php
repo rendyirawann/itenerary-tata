@@ -55,6 +55,6 @@ class RegisteredUserController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->route('trips.index');
+        return redirect()->route('portal');
     }
 }

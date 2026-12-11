@@ -18,7 +18,7 @@ description: Menulis dan menjalankan test Itenerary Tata (PHPUnit feature test, 
   - validasi 422 (`assertJsonValidationErrors`);
   - user lain 403;
   - record dari trip lain 404;
-  - tamu diarahkan ke `/login` (atau 401 untuk JSON).
+  - tamu diarahkan ke `/admin/login` (atau 401 untuk JSON).
 - **Form publik:**
   - Kirim `_ts` = `encrypt(now()->subSeconds(10)->getTimestamp())` agar lolos jebakan waktu.
   - Honeypot `website` dikosongkan.

@@ -152,6 +152,21 @@
                 <div class="separator my-2"></div>
 
                 <div class="menu-item px-5">
+                    <a href="{{ route('trips.index') }}" class="menu-link px-5">
+                        <span class="menu-icon"><i class="ki-outline ki-airplane fs-4"></i></span>
+                        <span class="menu-title">Trip Saya</span>
+                    </a>
+                </div>
+                <div class="menu-item px-5">
+                    <a href="{{ route('portal') }}" class="menu-link px-5">
+                        <span class="menu-icon"><i class="ki-outline ki-heart fs-4"></i></span>
+                        <span class="menu-title">Ganti menu</span>
+                    </a>
+                </div>
+
+                <div class="separator my-2"></div>
+
+                <div class="menu-item px-5">
                     <a href="{{ route('account.index') }}" class="menu-link px-5">
                         <span class="menu-icon"><i class="ki-outline ki-profile-circle fs-4"></i></span>
                         <span class="menu-title">Profil Saya</span>

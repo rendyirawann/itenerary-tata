@@ -287,8 +287,8 @@ curl https://domain-kamu.com/robots.txt
 
 Di browser:
 
-- [ ] Halaman depan tampil, ikon pink muncul.
-- [ ] Login dengan `tatacantik` berhasil masuk ke **Trip saya**.
+- [ ] Membuka domain langsung diarahkan ke halaman masuk `/admin/login`, ikon pink muncul.
+- [ ] Login dengan `tatacantik` → muncul menu pilihan (Trip Saya / Panel Admin / Trip Baru).
 - [ ] Buat trip, tambah kegiatan, centang, catat pengeluaran.
 - [ ] Console browser (F12) tanpa error merah.
 - [ ] Di iPhone: Tambah ke Layar Utama → aktifkan notifikasi.

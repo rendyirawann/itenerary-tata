@@ -77,6 +77,9 @@
                             <a href="{{ route('dashboard') }}" class="flex items-center gap-3 rounded-2xl px-3 py-2.5 font-semibold hover:bg-brand-50">
                                 <x-icon name="shield" class="size-5 text-brand-500" /> Panel admin
                             </a>
+                            <a href="{{ route('portal') }}" class="flex items-center gap-3 rounded-2xl px-3 py-2.5 font-semibold hover:bg-brand-50">
+                                <x-icon name="heart" class="size-5 text-brand-500" /> Ganti menu
+                            </a>
                         @endif
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf

@@ -11,7 +11,7 @@ class SecurityHeadersTest extends TestCase
 {
     public function test_html_pages_send_security_headers(): void
     {
-        $response = $this->get('/');
+        $response = $this->get('/admin/login');
 
         $response->assertOk()
             ->assertHeader('X-Content-Type-Options', 'nosniff')
@@ -35,7 +35,7 @@ class SecurityHeadersTest extends TestCase
     {
         config(['security.csp.report_only' => true]);
 
-        $this->get('/')
+        $this->get('/admin/login')
             ->assertHeaderMissing('Content-Security-Policy')
             ->assertHeader('Content-Security-Policy-Report-Only');
     }
@@ -44,7 +44,7 @@ class SecurityHeadersTest extends TestCase
     {
         config(['security.hsts' => true]);
 
-        $this->get('/')->assertHeaderMissing('Strict-Transport-Security');
-        $this->get('https://localhost/')->assertHeader('Strict-Transport-Security');
+        $this->get('/admin/login')->assertHeaderMissing('Strict-Transport-Security');
+        $this->get('https://localhost/admin/login')->assertHeader('Strict-Transport-Security');
     }
 }

@@ -43,21 +43,18 @@ return [
         '/account',
         '/notifications',
         '/push-subscriptions',
-        '/login',
-        '/register',
-        '/forgot-password',
-        '/reset-password',
+        '/menu',
         '/api',
     ],
 
-    // Halaman publik untuk sitemap.xml.
-    'sitemap' => [
-        ['path' => '/', 'view' => 'home', 'changefreq' => 'monthly', 'priority' => '1.0'],
-    ],
+    // Halaman publik untuk sitemap.xml. Kosong karena aplikasi ini khusus Tata
+    // (semua halaman perlu login); robots.txt lalu menolak seluruh situs.
+    // Contoh isi: ['path' => '/', 'view' => 'home', 'changefreq' => 'monthly', 'priority' => '1.0'].
+    'sitemap' => [],
 
     // Route (pola nama) yang selalu noindex, nofollow.
     'noindex_routes' => [
-        'login', 'register', 'password.*', 'verification.*', 'social.*',
+        'home', 'portal', 'login', 'register', 'password.*', 'verification.*', 'social.*',
         'trips.*', 'account.*', 'notifications.*', 'push.*',
         'dashboard', 'users.*', 'roles.*', 'settings.*', 'log-activity.*',
         'my-profile.*', 'my-security.*', 'account.index', 'avatar-edit',

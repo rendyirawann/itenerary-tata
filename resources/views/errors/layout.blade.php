@@ -86,7 +86,7 @@
                 <a class="btn btn-primary" href="{{ request()->fullUrl() }}">Muat ulang halaman</a>
                 <a class="btn btn-soft" href="/trips">Ke daftar trip</a>
             @elseif ($code === 401)
-                <a class="btn btn-primary" href="/login">Masuk</a>
+                <a class="btn btn-primary" href="/admin/login">Masuk</a>
                 <a class="btn btn-soft" href="/">Ke beranda</a>
             @else
                 <a class="btn btn-primary" href="/trips">Ke daftar trip</a>

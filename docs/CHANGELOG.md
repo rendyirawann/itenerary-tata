@@ -2,6 +2,20 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 
+## [1.1.0] — 2026-12-11
+
+### Ditambahkan
+- Menu pilihan setelah login ala profil Netflix (`/menu`): **Trip Saya**, **Panel Admin**, dan **Trip Baru**, dengan hati pink melayang. User tanpa akses panel admin langsung ke daftar trip.
+- Tautan "Trip Saya" dan "Ganti menu" di panel admin, serta "Ganti menu" di menu akun aplikasi trip.
+
+### Diubah
+- Aplikasi sepenuhnya privat (khusus Tata): `/` selalu ke halaman masuk, tanpa beranda publik. `robots.txt` menolak seluruh situs dan `sitemap.xml` kosong.
+- Halaman masuk kembali ke `/admin/login` (juga `/admin/register`, `/admin/forgot-password`, `/admin/reset-password`). Alamat pendek `/login` dan lainnya dialihkan sementara (302).
+- Setelah login diarahkan ke menu pilihan, atau ke halaman yang tadi dituju.
+
+### Diperbaiki
+- Header panel admin tidak lagi terpotong di layar 320px.
+
 ## [1.0.0] — 2026-12-11
 
 ### Ditambahkan

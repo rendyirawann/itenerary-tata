@@ -19,6 +19,7 @@ use App\Http\Controllers\Itinerary\PushSubscriptionController;
 use App\Http\Controllers\Itinerary\TripController;
 use App\Http\Controllers\Itinerary\TripDayController;
 use App\Http\Controllers\Itinerary\TripMemberController;
+use App\Http\Controllers\PortalController;
 use App\Http\Controllers\SeoController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +27,8 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | Publik
 |--------------------------------------------------------------------------
+| Aplikasi ini khusus Tata: tidak ada halaman publik. Beranda hanya
+| mengarahkan ke halaman masuk (/admin/login) atau ke menu pilihan.
 */
 
 Route::get('/', HomeController::class)->name('home');
@@ -50,6 +53,9 @@ Route::get('/session/token', fn () => response()
 */
 
 Route::middleware(['auth', 'forbid-banned-user'])->group(function () {
+
+    // Pilihan setelah login ala profil Netflix: Trip atau Panel Admin.
+    Route::get('/menu', PortalController::class)->name('portal');
 
     Route::get('/trips', [TripController::class, 'index'])->name('trips.index');
     Route::get('/trips/create', [TripController::class, 'create'])->name('trips.create');

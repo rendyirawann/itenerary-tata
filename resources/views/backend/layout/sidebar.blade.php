@@ -35,6 +35,13 @@
                 </a>
             </div>
 
+            <div class="menu-item">
+                <a class="menu-link" href="{{ route('trips.index') }}">
+                    <span class="menu-icon"><i class="ki-outline ki-airplane fs-3"></i></span>
+                    <span class="menu-title">Trip Saya</span>
+                </a>
+            </div>
+
             @role('Superadmin|superadmin')
                 <div class="menu-item pt-5">
                     <div class="menu-content">

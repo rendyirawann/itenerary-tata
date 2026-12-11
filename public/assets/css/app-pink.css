@@ -63,3 +63,12 @@
     background-color: var(--bs-primary);
     border-color: var(--bs-primary);
 }
+
+/* Layar sangat sempit (iPhone SE generasi 1, 320px): nama aplikasi di header
+   disembunyikan agar tombol akun tidak terpotong; logo tetap tampil. */
+@media (max-width: 359.98px) {
+    .app-header .app-brand__name,
+    .app-header .app-brand__tagline {
+        display: none !important;
+    }
+}

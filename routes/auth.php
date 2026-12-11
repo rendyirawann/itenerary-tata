@@ -10,12 +10,16 @@ use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\SocialLoginController;
 use App\Http\Controllers\Auth\VerifyEmailController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// Alamat lama (/admin/login, dst.) tetap berfungsi lewat redirect permanen.
-Route::permanentRedirect('/admin/login', '/login');
-Route::permanentRedirect('/admin/register', '/register');
-Route::permanentRedirect('/admin/forgot-password', '/forgot-password');
+// Halaman masuk ada di /admin/...; alamat pendek tetap berfungsi lewat redirect
+// sementara (302) supaya tidak tersimpan permanen di cache browser.
+Route::redirect('/login', '/admin/login');
+Route::redirect('/register', '/admin/register');
+Route::redirect('/forgot-password', '/admin/forgot-password');
+Route::get('/reset-password/{token}', fn (Request $request, string $token) => redirect()
+    ->route('password.reset', ['token' => $token] + $request->only('email')));
 
 Route::middleware('guest')->group(function () {
 
@@ -23,26 +27,26 @@ Route::middleware('guest')->group(function () {
     // Self-registration is off unless "allow_registration" is enabled in
     // Settings; the controller enforces that, these routes stay mapped so the
     // toggle takes effect without a deploy.
-    Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
-    Route::post('/register', [RegisteredUserController::class, 'store'])
+    Route::get('/admin/register', [RegisteredUserController::class, 'create'])->name('register');
+    Route::post('/admin/register', [RegisteredUserController::class, 'store'])
         ->middleware(['throttle:password', 'antispam']);
 
     // --- LOGIN ---
-    Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
-    Route::post('/login', [AuthenticatedSessionController::class, 'store'])
+    Route::get('/admin/login', [AuthenticatedSessionController::class, 'create'])->name('login');
+    Route::post('/admin/login', [AuthenticatedSessionController::class, 'store'])
         ->middleware(['throttle:login', 'antispam']);
 
     // --- FORGOT PASSWORD ---
-    Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])
+    Route::get('/admin/forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
-    Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
+    Route::post('/admin/forgot-password', [PasswordResetLinkController::class, 'store'])
         ->middleware(['throttle:password', 'antispam'])
         ->name('password.email');
 
     // --- RESET PASSWORD ---
-    Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])
+    Route::get('/admin/reset-password/{token}', [NewPasswordController::class, 'create'])
         ->name('password.reset');
-    Route::post('/reset-password', [NewPasswordController::class, 'store'])
+    Route::post('/admin/reset-password', [NewPasswordController::class, 'store'])
         ->middleware('throttle:password')
         ->name('password.store');
 

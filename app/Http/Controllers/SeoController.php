@@ -14,7 +14,8 @@ class SeoController extends Controller
     {
         $lines = ['User-agent: *'];
 
-        if (app()->isProduction()) {
+        // Situs hanya boleh dirayapi di production dan bila ada halaman publik.
+        if (app()->isProduction() && (array) config('seo.sitemap') !== []) {
             $lines[] = 'Allow: /';
 
             foreach ((array) config('seo.disallow') as $path) {
@@ -24,7 +25,7 @@ class SeoController extends Controller
             $lines[] = '';
             $lines[] = 'Sitemap: ' . url('sitemap.xml');
         } else {
-            // Local/staging tidak boleh terindeks.
+            // Local/staging, atau aplikasi yang seluruhnya privat.
             $lines[] = 'Disallow: /';
         }
 

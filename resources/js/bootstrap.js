@@ -42,7 +42,7 @@ axios.interceptors.response.use(
         if (status === 419) {
             window.dispatchEvent(new CustomEvent('session-expired'));
         } else if (status === 401) {
-            window.location.href = '/login';
+            window.location.href = '/admin/login';
         }
 
         return Promise.reject(error);

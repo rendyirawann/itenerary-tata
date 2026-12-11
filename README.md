@@ -39,7 +39,7 @@ npm run build                                  # atau `npm run dev` saat mengemb
 php artisan serve --port=8881
 ```
 
-Buka http://127.0.0.1:8881 dan masuk memakai `SEED_ADMIN_USERNAME` / `SEED_ADMIN_EMAIL` dengan password dari `.env`.
+Buka http://127.0.0.1:8881 (otomatis ke halaman masuk `/admin/login`) dan masuk memakai `SEED_ADMIN_USERNAME` / `SEED_ADMIN_EMAIL` dengan password dari `.env`. Setelah masuk, Superadmin memilih tujuan di menu ala profil Netflix: Trip Saya, Panel Admin, atau Trip Baru.
 
 Agar pengingat terkirim saat lokal: `php artisan schedule:work`.
 
