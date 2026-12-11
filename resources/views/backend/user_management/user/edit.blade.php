@@ -113,7 +113,7 @@
     <label for="Editroles" class="required fw-semibold fs-6 mb-2">Role</label>
     <!--end::Label-->
     <!--begin::Input-->
-    <select class="form-control form-control-solid mb-3 mb-lg-0" name="roles[]" id="Editroles">
+    <select class="form-select form-select-solid mb-3 mb-lg-0" name="roles[]" id="Editroles">
         <option selected="selected" disabled>Pilih Role</option>
         @foreach ($roles as $item)
             <option value="{{ $item->name }}"{{ in_array($item->name, $userRole) ? 'selected' : '' }}>

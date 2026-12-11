@@ -9,7 +9,7 @@ Jadwal harian, lokasi, budget, pengeluaran, checklist, dan pengingat dalam satu 
 
 ## Fitur
 
-- **Trip** dengan tanggal, zona waktu tujuan (WIB/WITA/WIT, dll.), budget, dan catatan.
+- **Trip** dengan tujuan (saran tempat saat mengetik, atau ketik manual), tanggal, zona waktu tujuan (WIB/WITA/WIT, dll.), budget, dan catatan.
 - **Jadwal per hari** (Day 1, Day 2, …) yang dibuat otomatis dari tanggal; kegiatan tanpa batas.
 - **Kegiatan:** jam mulai–selesai, lokasi **dari → ke** (cari via Google Maps / OpenStreetMap atau ketik manual), kategori, estimasi biaya, catatan, dan rute di Google Maps.
 - **Checklist:** centang kegiatan yang sudah selesai, progres per hari & per trip.

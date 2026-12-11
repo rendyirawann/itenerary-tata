@@ -100,13 +100,12 @@
                                                 <div class="mb-10">
                                                     <div class="form-label fs-6 fw-semibold">Role:</div>
                                                     <select id="filterrole" class="form-select form-select-sm "
-                                                        data-kt-select2="true" data-placeholder="Select option"
-                                                        data-allow-clear="true" data-kt-user-table-filter="role"
-                                                        data-hide-search="true">
+                                                        data-kt-select2="true" data-placeholder="Pilih role"
+                                                        data-allow-clear="true" data-kt-user-table-filter="role">
                                                         <option>
                                                         </option>
                                                         @foreach ($roles as $role)
-                                                            <option value="{{ $role->id }}">{{ __($role->name) }}
+                                                            <option value="{{ $role->name }}">{{ __($role->name) }}
                                                             </option>
                                                         @endforeach
                                                     </select>
@@ -267,7 +266,8 @@
                                 </div>
                                 <div class="mb-5">
                                     <label class="required fw-semibold fs-6 mb-5">Role</label>
-                                    <select class="form-control mb-3 mb-lg-0" name="roles" id="roles">
+                                    <select class="form-select mb-3 mb-lg-0" name="roles" id="roles" data-control="select2"
+                                        data-dropdown-parent="#Modal_Tambah_Data">
                                         <option selected="selected" disabled>Pilih Role</option>
                                         @foreach ($roles as $item)
                                             <option value="{{ $item->name }}">{{ $item->name }}</option>
@@ -370,7 +370,7 @@
                         </div>
                         <div class="mb-4">
                             <label class="form-label fw-bold">Durasi Ban</label>
-                            <select id="ban_duration" class="form-select">
+                            <select id="ban_duration" class="form-select" data-control="select2" data-dropdown-parent="#ModalBanUser">
                                 <option value="permanent">Ban Permanen</option>
                                 <option value="1h">1 Jam</option>
                                 <option value="24h">1 Hari</option>
@@ -417,6 +417,8 @@
             function resetForm() {
                 // Reset the form fields
                 $("#FormTambahModalID").trigger('reset');
+                // Segarkan tampilan select2 setelah form di-reset.
+                $('#roles').trigger('change.select2');
                 // Reset avatar input
                 $("#avatar").val('');
                 // Clear error messages
@@ -671,8 +673,11 @@
                             type: "GET",
                             dataType: "json",
                             success: function(result) {
-                                console.log(result);
                                 $("#EditRowModalBody").html(result.html);
+                                // Isi modal dimuat lewat AJAX, jadi select2 dipasang setelahnya.
+                                $('#Editroles').select2({
+                                    dropdownParent: $('#Modal_Edit_Data')
+                                });
                                 $("#Modal_Edit_Data").modal("show");
                             },
                             error: function(xhr, status, error) {
@@ -1043,7 +1048,7 @@
                 function openBanModal(id) {
                     $('#ban_user_id').val(id);
                     $('#ban_reason').val('');
-                    $('#ban_duration').val('permanent');
+                    $('#ban_duration').val('permanent').trigger('change');
                     $('#ModalBanUser').modal('show');
                 }
 

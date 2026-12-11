@@ -182,7 +182,7 @@
                                     </div>
                                     <div class="col-12 col-md-6">
                                         <label class="form-label fw-semibold" for="seo_robots">Robots</label>
-                                        <select class="form-select form-select-solid" id="seo_robots" name="seo_robots">
+                                        <select class="form-select form-select-solid" id="seo_robots" name="seo_robots" data-control="select2">
                                             @foreach ($robotsOptions as $option)
                                                 <option value="{{ $option }}"
                                                     @selected($value('seo_robots', 'noindex, nofollow') === $option)>
@@ -249,7 +249,7 @@
                             <div class="card-body pt-2">
                                 <div class="mb-6">
                                     <label class="form-label fw-semibold" for="site_font">Font Global</label>
-                                    <select class="form-select form-select-solid" id="site_font" name="site_font">
+                                    <select class="form-select form-select-solid" id="site_font" name="site_font" data-control="select2">
                                         @foreach ($fonts as $font)
                                             <option value="{{ $font }}" @selected($value('site_font', 'Plus Jakarta Sans') === $font)>
                                                 {{ $font }}
@@ -428,7 +428,8 @@
                     fontPreview.style.fontFamily = "'" + name + "', sans-serif";
                 }
 
-                fontSelect.addEventListener('change', function () {
+                // Pakai jQuery agar perubahan dari select2 (event jQuery) ikut tertangkap.
+                $(fontSelect).on('change', function () {
                     loadFont(this.value);
                 });
                 loadFont(fontSelect.value);

@@ -8,8 +8,12 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 - Menu pilihan setelah login ala profil Netflix (`/menu`): **Trip Saya**, **Panel Admin**, dan **Trip Baru**, dengan hati pink melayang. User tanpa akses panel admin langsung ke daftar trip.
 - Tautan "Trip Saya" dan "Ganti menu" di panel admin, serta "Ganti menu" di menu akun aplikasi trip.
 - Tombol hapus yang mudah ditemukan untuk hari (di samping tombol ubah), tiap pengeluaran, dan trip (menu trip). Semua tetap lewat dialog konfirmasi.
+- Saran tempat saat mengetik **Tujuan** di form trip (Google Places bila `GOOGLE_MAPS_API_KEY` diisi, selain itu OpenStreetMap/Photon). Ketik manual tetap bisa.
+- Semua dropdown panel admin bisa dicari (select2), termasuk di dalam modal tambah/ubah user dan ban.
 
 ### Diubah
+- Saran lokasi bergaya Google Maps: ikon pin bulat, bagian yang cocok dengan ketikan ditebalkan, alamat abu-abu.
+- Hasil OpenStreetMap memakai nama lokal (mis. "Nusa Tenggara Timur"), bukan terjemahan Inggris dari bahasa browser.
 - Aplikasi sepenuhnya privat (khusus Tata): `/` selalu ke halaman masuk, tanpa beranda publik. `robots.txt` menolak seluruh situs dan `sitemap.xml` kosong.
 - Halaman masuk kembali ke `/admin/login` (juga `/admin/register`, `/admin/forgot-password`, `/admin/reset-password`). Alamat pendek `/login` dan lainnya dialihkan sementara (302).
 - Setelah login diarahkan ke menu pilihan, atau ke halaman yang tadi dituju.
@@ -21,6 +25,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 - Header panel admin tidak lagi terpotong di layar 320px.
 - Hari yang dihapus tidak lagi muncul kembali setelah trip diubah; tanggal pulang mengikuti jumlah hari.
 - Tidak ada lagi "Unhandled Promise Rejection" di console Safari saat dialog konfirmasi menutup (transisi Alpine yang dibatalkan).
+- Kelola User: aksi Detail/Ubah/Hapus/Ban kini mengikuti permission. Sebelumnya hanya muncul untuk username `superadmin`, jadi akun Tata tidak melihat aksi apa pun.
+- Kelola User: akun sendiri tidak bisa dihapus (satuan maupun massal) agar pemilik tidak terkunci dari aplikasinya.
+- Kelola User: filter role sekarang benar-benar menyaring (dulu mengirim ID padahal server mencocokkan nama role).
 
 ## [1.0.0] — 2026-12-11
 

@@ -109,8 +109,9 @@ async function resolveGoogle(item) {
 
 async function searchPhoton(query, signal) {
     const base = (config.photonUrl || 'https://photon.komoot.io').replace(/\/$/, '');
-    // Bias ke Indonesia tanpa membatasi hasil luar negeri.
-    const params = new URLSearchParams({ q: query, limit: '7', lat: '-2.5', lon: '118' });
+    // Bias ke Indonesia tanpa membatasi hasil luar negeri. lang=default memakai nama lokal
+    // (mis. "Nusa Tenggara Timur"), bukan terjemahan Inggris dari Accept-Language browser.
+    const params = new URLSearchParams({ q: query, limit: '7', lat: '-2.5', lon: '118', lang: 'default' });
     const response = await fetch(`${base}/api/?${params}`, { signal, credentials: 'omit' });
 
     if (!response.ok) throw new Error('Photon error');

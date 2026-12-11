@@ -41,6 +41,15 @@ export default ({ value = null, recent = [] } = {}) => ({
             .slice(0, 4);
     },
 
+    /** Pecah teks jadi [sebelum, cocok, sesudah] untuk menebalkan bagian yang diketik. */
+    highlight(text) {
+        const source = String(text ?? '');
+        const needle = this.query.trim().toLowerCase();
+        const at = needle ? source.toLowerCase().indexOf(needle) : -1;
+        if (at < 0) return [source, '', ''];
+        return [source.slice(0, at), source.slice(at, at + needle.length), source.slice(at + needle.length)];
+    },
+
     onInput() {
         const text = this.query.trim();
         this.open = true;

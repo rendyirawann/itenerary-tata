@@ -28,9 +28,10 @@
                         placeholder="Cari aktivitas..." />
                 </div>
 
-                <div class="d-flex align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2 w-150px">
                     <label for="log-type" class="visually-hidden">Filter jenis aktivitas</label>
-                    <select id="log-type" class="form-select form-select-solid w-150px">
+                    <select id="log-type" class="form-select form-select-solid" data-control="select2"
+                        data-placeholder="Semua jenis">
                         <option value="">Semua jenis</option>
                         <option value="create">Tambah</option>
                         <option value="update">Ubah</option>
@@ -152,8 +153,9 @@
                     }, 400);
                 });
 
+                // Pakai jQuery agar perubahan dari select2 (event jQuery) ikut tertangkap.
                 Object.keys(filters).forEach(function (key) {
-                    filters[key].addEventListener('change', function () {
+                    $(filters[key]).on('change', function () {
                         table.draw();
                     });
                 });

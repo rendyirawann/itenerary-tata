@@ -257,7 +257,7 @@ Jangan membuat ulang kunci VAPID setelah dipakai, karena semua perangkat harus m
 
 ## 12. Google Maps (opsional)
 
-Tanpa key, pencarian lokasi memakai OpenStreetMap (Photon), gratis. Untuk memakai Google:
+Pencarian lokasi dipakai di **Tujuan** (form trip) dan lokasi **dari → ke** kegiatan. Tanpa key, saran tempat memakai OpenStreetMap (Photon), gratis. Data Google (nama tempat, alamat, dan koordinat seperti di aplikasi Google Maps) baru muncul setelah key diisi. Skrip Google Maps hanya dimuat saat kamu mulai mengetik di kolom lokasi, jadi tidak memberatkan halaman lain. Untuk memakai Google:
 
 1. Di Google Cloud Console aktifkan **Maps JavaScript API** dan **Places API (New)**.
 2. Buat API key dan batasi:

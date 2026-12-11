@@ -9,6 +9,10 @@
         'hint' => \Illuminate\Support\Str::contains($label, ' — ') ? \Illuminate\Support\Str::after($label, ' — ') : $value,
     ])->values()->all();
     $currentEmoji = old('cover_emoji', $trip->cover_emoji ?: '🏝️');
+    $currentDestination = old('destination', $trip->destination);
+    $destinationValue = filled($currentDestination)
+        ? ['name' => $currentDestination, 'address' => null, 'lat' => null, 'lng' => null, 'place_id' => null]
+        : null;
 @endphp
 
 @section('title', $editing ? 'Ubah Trip' : 'Trip Baru')
@@ -20,7 +24,8 @@
     <p class="mb-6 text-muted">{{ $editing ? 'Perbarui detail perjalanan.' : 'Isi garis besarnya dulu, jadwal harian bisa diisi setelah ini.' }}</p>
 
     <form method="POST" action="{{ $editing ? route('trips.update', $trip) : route('trips.store') }}" class="space-y-5" novalidate
-          x-data="{ busy: false, emoji: {{ \Illuminate\Support\Js::from($currentEmoji) }} }" @submit="busy = true">
+          x-data="{ busy: false, emoji: {{ \Illuminate\Support\Js::from($currentEmoji) }}, destination: {{ \Illuminate\Support\Js::from($destinationValue) }} }"
+          @submit="busy = true">
         @csrf
         @if ($editing)
             @method('PUT')
@@ -51,8 +56,10 @@
 
             <div>
                 <label for="destination" class="label">Tujuan <span class="font-semibold text-muted">(opsional)</span></label>
-                <input id="destination" name="destination" type="text" value="{{ old('destination', $trip->destination) }}" maxlength="160"
-                       class="input @error('destination') is-invalid @enderror" placeholder="Mis. Labuan Bajo, NTT" autocomplete="off" />
+                <x-place-input id="destination" model="destination" placeholder="Cari kota, pulau, atau tempat" maxlength="160"
+                               :invalid="$errors->has('destination')" />
+                <input type="hidden" name="destination" value="{{ $currentDestination }}" :value="destination?.name ?? ''" />
+                <p class="mt-1.5 text-xs text-muted">Ketik untuk melihat saran tempat, atau pakai teks yang kamu ketik.</p>
                 <x-field-error name="destination" />
             </div>
 
