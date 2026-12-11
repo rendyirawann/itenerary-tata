@@ -25,3 +25,10 @@ Thumbs.db
 
 # Artefak uji browser lokal
 /.playwright-mcp
+
+# Agent AI: CLAUDE.md, .ai/, .claude/skills/, .claude/settings.json, dan .mcp.json
+# di-commit; pengaturan lokal tiap orang tidak.
+/.claude/settings.local.json
+/.claude/*
+!/.claude/skills/
+!/.claude/settings.json
