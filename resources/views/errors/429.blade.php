@@ -1,7 +1,1 @@
-@extends('errors.layout')
-
-@section('title', 'Terlalu Banyak Permintaan')
-
-@section('code', '429')
-@section('heading', 'Terlalu Banyak Permintaan')
-@section('message', 'Anda mengirim terlalu banyak permintaan dalam waktu singkat. Tunggu sebentar lalu coba lagi.')
+@include('errors.layout', ['code' => 429])
