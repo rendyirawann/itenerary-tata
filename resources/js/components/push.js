@@ -13,7 +13,8 @@ const urlBase64ToUint8Array = (base64) => {
     return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
 };
 
-export const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+export const isIos = () =>
+    /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 export const isStandalone = () => window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
 export async function registerServiceWorker() {

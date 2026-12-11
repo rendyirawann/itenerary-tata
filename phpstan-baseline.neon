@@ -1,0 +1,151 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Spatie\\Permission\\Models\\Permission\:\:\$category\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Console/Commands/GeneratePermissions.php
+
+		-
+			message: '#^Argument of an invalid type Illuminate\\Routing\\RouteCollectionInterface supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: app/Console/Commands/GeneratePermissions.php
+
+		-
+			message: '#^Parameter \#1 \$user of class Illuminate\\Auth\\Events\\Verified constructor expects Illuminate\\Contracts\\Auth\\MustVerifyEmail, App\\Models\\User\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Auth/VerifyEmailController.php
+
+		-
+			message: '#^Access to an undefined property Spatie\\Activitylog\\Models\\Activity\:\:\$total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Backend/Dashboard/DashboardAdminController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\ConnectionInterface\:\:getDriverName\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Backend/Help/LogActivityController.php
+
+		-
+			message: '#^Call to an undefined method Yajra\\DataTables\\DataTableAbstract\:\:filterColumn\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Backend/Help/LogActivityController.php
+
+		-
+			message: '#^PHPDoc tag @return with type Illuminate\\Http\\Response is incompatible with native type Illuminate\\View\\View\.$#'
+			identifier: return.phpDocType
+			count: 1
+			path: app/Http/Controllers/Backend/MyProfile/AccountController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Backend\\MyProfile\\ActivityController\:\:index\(\) should return Illuminate\\Http\\Response but returns Illuminate\\View\\View\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Backend/MyProfile/ActivityController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Backend\\MyProfile\\LoginSessionController\:\:index\(\) should return Illuminate\\Http\\Response but returns Illuminate\\View\\View\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Backend/MyProfile/LoginSessionController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Backend\\MyProfile\\ProfileController\:\:index\(\) should return Illuminate\\Http\\Response but returns Illuminate\\View\\View\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Backend/MyProfile/ProfileController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Backend\\UserManagement\\RoleController\:\:destroy\(\) should return Illuminate\\Http\\Response but returns Illuminate\\Http\\JsonResponse\.$#'
+			identifier: return.type
+			count: 2
+			path: app/Http/Controllers/Backend/UserManagement/RoleController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Backend\\UserManagement\\RoleController\:\:edit\(\) should return Illuminate\\Http\\Response but returns Illuminate\\Http\\JsonResponse\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Backend/UserManagement/RoleController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Backend\\UserManagement\\RoleController\:\:show\(\) should return Illuminate\\Http\\Response but returns Illuminate\\Http\\JsonResponse\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Backend/UserManagement/RoleController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Backend\\UserManagement\\RoleController\:\:show\(\) should return Illuminate\\Http\\Response but returns Illuminate\\View\\View\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Backend/UserManagement/RoleController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Backend\\UserManagement\\RoleController\:\:store\(\) should return Illuminate\\Http\\Response but returns Illuminate\\Http\\JsonResponse\.$#'
+			identifier: return.type
+			count: 3
+			path: app/Http/Controllers/Backend/UserManagement/RoleController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Backend\\UserManagement\\RoleController\:\:update\(\) should return Illuminate\\Http\\Response but returns Illuminate\\Http\\JsonResponse\.$#'
+			identifier: return.type
+			count: 3
+			path: app/Http/Controllers/Backend/UserManagement/RoleController.php
+
+		-
+			message: '#^PHPDoc tag @return with type Illuminate\\Http\\Response is incompatible with native type Illuminate\\View\\View\.$#'
+			identifier: return.phpDocType
+			count: 1
+			path: app/Http/Controllers/Backend/UserManagement/RoleController.php
+
+		-
+			message: '#^Property Spatie\\Permission\\Models\\Role\:\:\$updated_at \(Illuminate\\Support\\Carbon\|null\) does not accept Carbon\\Carbon\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Http/Controllers/Backend/UserManagement/RoleController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Backend\\UserManagement\\UserController\:\:destroy\(\) should return Illuminate\\Http\\Response but returns Illuminate\\Http\\JsonResponse\.$#'
+			identifier: return.type
+			count: 2
+			path: app/Http/Controllers/Backend/UserManagement/UserController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Backend\\UserManagement\\UserController\:\:edit\(\) should return Illuminate\\Http\\Response but returns Illuminate\\Http\\JsonResponse\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Backend/UserManagement/UserController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Backend\\UserManagement\\UserController\:\:show\(\) should return Illuminate\\Http\\Response but returns Illuminate\\Http\\JsonResponse\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Backend/UserManagement/UserController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Backend\\UserManagement\\UserController\:\:show\(\) should return Illuminate\\Http\\Response but returns Illuminate\\View\\View\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Backend/UserManagement/UserController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Backend\\UserManagement\\UserController\:\:store\(\) should return Illuminate\\Http\\Response but returns Illuminate\\Http\\JsonResponse\.$#'
+			identifier: return.type
+			count: 3
+			path: app/Http/Controllers/Backend/UserManagement/UserController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Backend\\UserManagement\\UserController\:\:update\(\) should return Illuminate\\Http\\Response but returns Illuminate\\Http\\JsonResponse\.$#'
+			identifier: return.type
+			count: 3
+			path: app/Http/Controllers/Backend/UserManagement/UserController.php
+
+		-
+			message: '#^PHPDoc tag @return with type Illuminate\\Http\\Response is incompatible with native type Illuminate\\View\\View\.$#'
+			identifier: return.phpDocType
+			count: 1
+			path: app/Http/Controllers/Backend/UserManagement/UserController.php

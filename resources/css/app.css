@@ -18,8 +18,9 @@
 | Warna ditulis hex (bukan oklch) agar konsisten di Safari lama.
 */
 @theme {
-    --font-sans: 'Nunito Variable', 'Nunito', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji';
+    --font-sans:
+        'Nunito Variable', 'Nunito', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji';
 
     --color-brand-50: #fdf2f8;
     --color-brand-100: #fce7f3;

@@ -27,7 +27,10 @@ export default ({ options = [], value = null, placeholder = 'Pilih…', search =
         this.$watch('open', (isOpen) => {
             if (!isOpen) return;
             this.query = '';
-            this.active = Math.max(0, this.filtered.findIndex((o) => this.isSelected(o)));
+            this.active = Math.max(
+                0,
+                this.filtered.findIndex((o) => this.isSelected(o)),
+            );
 
             // Pastikan panel terlihat (mis. dropdown di bagian bawah bottom sheet).
             this.$nextTick(() => this.$refs.list?.parentElement?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));

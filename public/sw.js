@@ -12,7 +12,7 @@ self.addEventListener('push', (event) => {
 
     try {
         payload = event.data ? event.data.json() : {};
-    } catch (e) {
+    } catch {
         payload = { title: 'Itenerary Tata', body: event.data ? event.data.text() : '' };
     }
 

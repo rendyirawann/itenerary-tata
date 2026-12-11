@@ -55,7 +55,7 @@ class TripController extends Controller
         );
 
         return view('app.trips.index', [
-            'upcoming' => $upcoming->sortBy(fn (Trip $t) => $t->start_date?->timestamp ?? PHP_INT_MAX)->values(),
+            'upcoming' => $upcoming->sortBy(fn (Trip $t) => $t->start_date->timestamp ?? PHP_INT_MAX)->values(),
             'past' => $past->values(),
         ]);
     }
