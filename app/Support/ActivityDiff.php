@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\Models\Activity;
 
@@ -181,7 +182,7 @@ class ActivityDiff
     /** @return array<string,mixed> */
     private static function toArray(mixed $value): array
     {
-        if ($value instanceof \Illuminate\Support\Collection) {
+        if ($value instanceof Collection) {
             $value = $value->all();
         }
 

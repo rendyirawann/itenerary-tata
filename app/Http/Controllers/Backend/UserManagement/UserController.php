@@ -10,15 +10,17 @@ use Carbon\Carbon;
 use DB;
 use Hash;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Routing\Controllers\HasMiddleware;
-use Illuminate\Routing\Controllers\Middleware;
 // FIX: Gunakan Facade DataTables yang benar agar tidak error
+use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Jenssegers\Agent\Agent;
+// FIX: Tambahkan interface HasMiddleware dan class Middleware untuk Laravel 12
 use Ramsey\Uuid\Uuid;
 use Spatie\Activitylog\Models\Activity;
-// FIX: Tambahkan interface HasMiddleware dan class Middleware untuk Laravel 12
 use Spatie\Permission\Models\Role;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -44,7 +46,7 @@ class UserController extends Controller implements HasMiddleware
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index(): View
     {
@@ -211,7 +213,7 @@ class UserController extends Controller implements HasMiddleware
                         }
 
                         // Ban sementara
-                        $expire = \Carbon\Carbon::parse($ban->expired_at)
+                        $expire = Carbon::parse($ban->expired_at)
                             ->timezone('Asia/Jakarta')
                             ->format('d M Y H:i');
 
@@ -235,7 +237,7 @@ class UserController extends Controller implements HasMiddleware
     /**
      * Show the form for creating a new resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function store(Request $request)
     {
@@ -284,7 +286,7 @@ class UserController extends Controller implements HasMiddleware
 
         // Logika penyimpanan data
         try {
-            \DB::beginTransaction();
+            DB::beginTransaction();
 
             $data = new User;
             // ===============================
@@ -322,7 +324,7 @@ class UserController extends Controller implements HasMiddleware
 
             ActivityRecorder::created('tambah user', 'Membuat akun user ' . $data->name, $newData, $data);
 
-            \DB::commit();
+            DB::commit();
 
             return response()->json([
                 'success' => 'Data berhasil disimpan.',
@@ -330,7 +332,7 @@ class UserController extends Controller implements HasMiddleware
                 'judul' => 'Berhasil',
             ], 201);
         } catch (\Exception $e) {
-            \DB::rollback();
+            DB::rollback();
             $errorMessage = $e->getMessage(); // Mendapatkan pesan kesalahan dari Exception
 
             return response()->json([
@@ -345,21 +347,21 @@ class UserController extends Controller implements HasMiddleware
     /**
      * Store a newly created resource in storage.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
 
     /**
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show(Request $request, $id)
     {
         $data = User::findOrFail($id);
 
         // 1. Hitung Total Activity
-        $totalActivity = \Spatie\Activitylog\Models\Activity::where('causer_type', 'App\Models\User')
+        $totalActivity = Activity::where('causer_type', 'App\Models\User')
             ->where('causer_id', $id)
             ->count();
 
@@ -367,8 +369,8 @@ class UserController extends Controller implements HasMiddleware
         $totalLogin = 0;
 
         // Cek apakah tabel 'authentication_log' ada di database
-        if (\Illuminate\Support\Facades\Schema::hasTable('authentication_log')) {
-            $totalLogin = \DB::table('authentication_log')
+        if (Schema::hasTable('authentication_log')) {
+            $totalLogin = DB::table('authentication_log')
                 ->where('authenticatable_id', $id)
                 ->where('authenticatable_type', 'App\Models\User')
                 ->count();
@@ -376,7 +378,7 @@ class UserController extends Controller implements HasMiddleware
             // ALTERNATIF: Jika tabel login khusus tidak ada,
             // Coba hitung dari activity log yang deskripsinya mengandung kata 'login'
             // (Jika belum ada log login sama sekali, ini akan mereturn 0, jadi aman)
-            $totalLogin = \Spatie\Activitylog\Models\Activity::where('causer_type', 'App\Models\User')
+            $totalLogin = Activity::where('causer_type', 'App\Models\User')
                 ->where('causer_id', $id)
                 ->where(function ($q) {
                     $q->where('description', 'login')
@@ -558,7 +560,7 @@ class UserController extends Controller implements HasMiddleware
      * Show the form for editing the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function edit($id)
     {
@@ -580,7 +582,7 @@ class UserController extends Controller implements HasMiddleware
      * Update the specified resource in storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, $id)
     {
@@ -612,7 +614,7 @@ class UserController extends Controller implements HasMiddleware
         }
 
         try {
-            \DB::beginTransaction();
+            DB::beginTransaction();
 
             $data = User::findOrFail($id);
             $oldData = $data->toArray();
@@ -669,7 +671,7 @@ class UserController extends Controller implements HasMiddleware
                 $data,
             );
 
-            \DB::commit();
+            DB::commit();
 
             return response()->json([
                 'success' => 'Data berhasil diperbaharui.',
@@ -677,7 +679,7 @@ class UserController extends Controller implements HasMiddleware
                 'judul' => 'Berhasil',
             ]);
         } catch (\Exception $e) {
-            \DB::rollback();
+            DB::rollback();
             $errorMessage = $e->getMessage();
 
             return response()->json([
@@ -693,14 +695,14 @@ class UserController extends Controller implements HasMiddleware
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy(Request $request, $id)
     {
         $formattedTime = Carbon::now()->diffForHumans();
 
         try {
-            \DB::beginTransaction();
+            DB::beginTransaction();
 
             $data = User::findOrFail($id);
             $getData = $data->toArray();
@@ -721,7 +723,7 @@ class UserController extends Controller implements HasMiddleware
             // ===============================
             $data->delete();
 
-            \DB::commit();
+            DB::commit();
 
             // ===============================
             // LOG ACTIVITY (AUDIT FULL)
@@ -735,7 +737,7 @@ class UserController extends Controller implements HasMiddleware
             ]);
         } catch (\Exception $e) {
 
-            \DB::rollback();
+            DB::rollback();
 
             return response()->json([
                 'error' => 'Data Gagal dihapus',
@@ -750,7 +752,7 @@ class UserController extends Controller implements HasMiddleware
     {
         $formattedTime = Carbon::now()->diffForHumans();
         try {
-            \DB::beginTransaction();
+            DB::beginTransaction();
 
             $ids = $request->ids;
 
@@ -773,7 +775,7 @@ class UserController extends Controller implements HasMiddleware
                 // Hapus pengguna
                 User::whereIn('id', $ids)->delete();
 
-                \DB::commit();
+                DB::commit();
 
                 // One audit entry per deleted user, so each stays searchable.
                 foreach ($users as $user) {
@@ -795,7 +797,7 @@ class UserController extends Controller implements HasMiddleware
                 ]);
             }
         } catch (\Exception $e) {
-            \DB::rollback();
+            DB::rollback();
             $errorMessage = $e->getMessage(); // Mendapatkan pesan kesalahan dari Exception
 
             return response()->json(['error' => 'Data Gagal dihapus', 'time' => $formattedTime, 'judul' => 'Gagal', 'errorMessage' => $errorMessage]);

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ActivityCategory;
 use App\Enums\ReminderOffset;
+use Database\Factories\ActivityFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -45,7 +46,7 @@ use Illuminate\Support\Carbon;
  */
 class Activity extends Model
 {
-    /** @use HasFactory<\Database\Factories\ActivityFactory> */
+    /** @use HasFactory<ActivityFactory> */
     use HasFactory, HasUlids;
 
     /** Kolom lokasi yang diisi dari input "Dari" / "Ke". */

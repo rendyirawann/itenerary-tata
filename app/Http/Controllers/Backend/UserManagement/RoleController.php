@@ -7,12 +7,14 @@ use App\Support\ActivityRecorder;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
-use Illuminate\View\View;
 // FIX: Tambahkan ini untuk DataTables
-use Spatie\Permission\Models\Permission;
+use Illuminate\Support\Facades\Artisan;
 // FIX: Tambahkan interface HasMiddleware dan class Middleware untuk Laravel 12
+use Illuminate\View\View;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -42,7 +44,7 @@ class RoleController extends Controller implements HasMiddleware
     {
         try {
             // Jalankan command
-            \Illuminate\Support\Facades\Artisan::call('permission:generate');
+            Artisan::call('permission:generate');
 
             return response()->json([
                 'status' => 'success',
@@ -59,7 +61,7 @@ class RoleController extends Controller implements HasMiddleware
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index(Request $request): View
     {
@@ -142,7 +144,7 @@ class RoleController extends Controller implements HasMiddleware
     /**
      * Show the form for creating a new resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function store(Request $request)
     {
@@ -161,7 +163,7 @@ class RoleController extends Controller implements HasMiddleware
         }
         // Logika penyimpanan data
         try {
-            \DB::beginTransaction();
+            DB::beginTransaction();
 
             $role = Role::create(['name' => $request->input('name')]);
             $role->permissions()->sync($request->input('permission'));
@@ -173,7 +175,7 @@ class RoleController extends Controller implements HasMiddleware
 
             ActivityRecorder::created('tambah role', 'Membuat role ' . $role->name, $newData);
 
-            \DB::commit();
+            DB::commit();
 
             return response()->json([
                 'success' => ' Data ' . $role->name . ' berhasil disimpan.',
@@ -181,7 +183,7 @@ class RoleController extends Controller implements HasMiddleware
                 'judul' => 'Berhasil',
             ]);
         } catch (\Exception $e) {
-            \DB::rollback();
+            DB::rollback();
             $errorMessage = $e->getMessage(); // Mendapatkan pesan kesalahan dari Exception
 
             return response()->json(['error' => 'Terjadi kesalahan di aplikasi, hubungi Developer.', 'time' => $formattedTime, 'judul' => 'Aplikasi Error', 'errorMessage' => $errorMessage]);
@@ -192,7 +194,7 @@ class RoleController extends Controller implements HasMiddleware
      * Display the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show(Request $request, $id)
     {
@@ -228,7 +230,7 @@ class RoleController extends Controller implements HasMiddleware
      * Show the form for editing the specified resource.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function edit($id)
     {
@@ -253,7 +255,7 @@ class RoleController extends Controller implements HasMiddleware
      * Update the specified resource in storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, $id)
     {
@@ -275,7 +277,7 @@ class RoleController extends Controller implements HasMiddleware
         }
 
         try {
-            \DB::beginTransaction();
+            DB::beginTransaction();
 
             // Temukan role berdasarkan ID
             $role = Role::findOrFail($id);
@@ -305,7 +307,7 @@ class RoleController extends Controller implements HasMiddleware
             // subject column the rest of the app writes.
             ActivityRecorder::updated('edit role', 'Mengubah role ' . $role->name, $oldData, $newData);
 
-            \DB::commit();
+            DB::commit();
 
             return response()->json([
                 'success' => 'Data ' . $role->name . ' berhasil diperbaharui.',
@@ -313,7 +315,7 @@ class RoleController extends Controller implements HasMiddleware
                 'judul' => 'Berhasil',
             ]);
         } catch (\Exception $e) {
-            \DB::rollback();
+            DB::rollback();
             $errorMessage = $e->getMessage();
 
             return response()->json([
@@ -329,13 +331,13 @@ class RoleController extends Controller implements HasMiddleware
      * Remove the specified resource from storage.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy(Request $request, $id)
     {
         $formattedTime = Carbon::now()->diffForHumans();
         try {
-            \DB::beginTransaction();
+            DB::beginTransaction();
 
             // Temukan role berdasarkan ID
             $role = Role::findOrFail($id);
@@ -349,11 +351,11 @@ class RoleController extends Controller implements HasMiddleware
             // ===============================
             ActivityRecorder::deleted('hapus role', 'Menghapus role ' . $getData['name'], $getData);
 
-            \DB::commit();
+            DB::commit();
 
             return response()->json(['success' => 'Data ' . $role->name . ' berhasil dihapus', 'time' => $formattedTime, 'judul' => 'Berhasil']);
         } catch (\Exception $e) {
-            \DB::rollback();
+            DB::rollback();
             $errorMessage = $e->getMessage(); // Mendapatkan pesan kesalahan dari Exception
 
             return response()->json(['error' => 'Data Gagal dihapus', 'time' => $formattedTime, 'judul' => 'Gagal', 'errorMessage' => $errorMessage]);
@@ -364,7 +366,7 @@ class RoleController extends Controller implements HasMiddleware
     {
         $formattedTime = Carbon::now()->diffForHumans();
         try {
-            \DB::beginTransaction();
+            DB::beginTransaction();
 
             $ids = $request->ids;
 
@@ -375,7 +377,7 @@ class RoleController extends Controller implements HasMiddleware
                 // Hapus pengguna
                 Role::whereIn('id', $ids)->delete();
 
-                \DB::commit();
+                DB::commit();
 
                 // One audit entry per deleted role, so each stays searchable.
                 foreach ($data as $role) {
@@ -397,7 +399,7 @@ class RoleController extends Controller implements HasMiddleware
                 ]);
             }
         } catch (\Exception $e) {
-            \DB::rollback();
+            DB::rollback();
             $errorMessage = $e->getMessage(); // Mendapatkan pesan kesalahan dari Exception
 
             return response()->json(['error' => 'Data Gagal dihapus', 'time' => $formattedTime, 'judul' => 'Gagal', 'errorMessage' => $errorMessage]);

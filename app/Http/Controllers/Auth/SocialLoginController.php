@@ -9,6 +9,7 @@ use App\Support\ActivityRecorder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
+use Spatie\Permission\Models\Role;
 
 class SocialLoginController extends Controller
 {
@@ -87,7 +88,7 @@ class SocialLoginController extends Controller
             // Assign default role
             if (method_exists($user, 'assignRole')) {
                 // Assign first available role or 'user' role
-                $defaultRole = \Spatie\Permission\Models\Role::first();
+                $defaultRole = Role::first();
                 if ($defaultRole) {
                     $user->assignRole($defaultRole);
                 }

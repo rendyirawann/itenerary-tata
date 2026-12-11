@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\TripFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -27,7 +28,7 @@ use Illuminate\Support\Carbon;
  */
 class Trip extends Model
 {
-    /** @use HasFactory<\Database\Factories\TripFactory> */
+    /** @use HasFactory<TripFactory> */
     use HasFactory, HasUlids;
 
     /** @var list<string> */

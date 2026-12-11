@@ -1,14 +1,25 @@
 <?php
 
+use App\Http\Middleware\BlockSuspiciousRequests;
+use App\Http\Middleware\CheckMaintenanceMode;
+use App\Http\Middleware\ProtectAgainstSpam;
+use App\Http\Middleware\SanitizeInput;
+use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetRobotsTag;
 use App\Support\ErrorMessage;
+use Cog\Laravel\Ban\Http\Middleware\ForbidBannedUser;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
+use Spatie\Permission\Middleware\PermissionMiddleware;
+use Spatie\Permission\Middleware\RoleMiddleware;
+use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
@@ -23,31 +34,31 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
 
         $middleware->alias([
-            'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
-            'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
-            'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
-            'forbid-banned-user' => \Cog\Laravel\Ban\Http\Middleware\ForbidBannedUser::class,
-            'antispam' => \App\Http\Middleware\ProtectAgainstSpam::class,
+            'role' => RoleMiddleware::class,
+            'permission' => PermissionMiddleware::class,
+            'role_or_permission' => RoleOrPermissionMiddleware::class,
+            'forbid-banned-user' => ForbidBannedUser::class,
+            'antispam' => ProtectAgainstSpam::class,
         ]);
 
         // Berjalan di SEMUA request (termasuk halaman error): header keamanan,
         // X-Robots-Tag, lalu penjaga signature URL.
         $middleware->prepend([
-            \App\Http\Middleware\SecurityHeaders::class,
-            \App\Http\Middleware\SetRobotsTag::class,
-            \App\Http\Middleware\BlockSuspiciousRequests::class,
+            SecurityHeaders::class,
+            SetRobotsTag::class,
+            BlockSuspiciousRequests::class,
         ]);
 
         $middleware->web(append: [
             // Memutus sesi lain saat password berubah ("logout perangkat lain").
-            \Illuminate\Session\Middleware\AuthenticateSession::class,
-            \App\Http\Middleware\SanitizeInput::class,
-            \App\Http\Middleware\CheckMaintenanceMode::class,
+            AuthenticateSession::class,
+            SanitizeInput::class,
+            CheckMaintenanceMode::class,
             'throttle:web',
         ]);
 
         $middleware->api(prepend: [
-            \App\Http\Middleware\SanitizeInput::class,
+            SanitizeInput::class,
         ]);
 
         // CSRF berlaku untuk semua route stateful. Tambahkan path di sini HANYA

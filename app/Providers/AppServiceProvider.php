@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Setting;
 use App\Models\Trip;
 use App\Policies\TripPolicy;
 use App\Support\Brand;
@@ -157,7 +158,7 @@ class AppServiceProvider extends ServiceProvider
     private function legacySettings(): array
     {
         try {
-            return \App\Models\Setting::allCached();
+            return Setting::allCached();
         } catch (\Throwable) {
             return [];
         }
