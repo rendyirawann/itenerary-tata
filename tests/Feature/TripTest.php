@@ -232,6 +232,38 @@ class TripTest extends TestCase
         $this->assertSame(1, $day2->fresh()->position);
     }
 
+    public function test_menambah_hari_memajukan_tanggal_pulang(): void
+    {
+        $user = User::factory()->create();
+        $trip = $this->makeTrip($user);
+
+        $this->actingAs($user)->postJson(route('trips.days.store', $trip))->assertCreated();
+
+        $this->assertSame(4, $trip->days()->count());
+        $this->assertSame('2027-03-17', $trip->fresh()->end_date->toDateString());
+    }
+
+    public function test_hari_yang_dihapus_tidak_muncul_lagi_setelah_trip_diubah(): void
+    {
+        $user = User::factory()->create();
+        $trip = $this->makeTrip($user);
+        $lastDay = $trip->days()->where('position', 3)->firstOrFail();
+
+        $this->actingAs($user)->deleteJson(route('trips.days.destroy', [$trip, $lastDay]))->assertOk();
+        $trip->refresh();
+        $this->assertSame('2027-03-15', $trip->end_date->toDateString());
+
+        // Form ubah trip dikirim ulang dengan tanggal terbaru dari database.
+        $this->actingAs($user)->putJson(route('trips.update', $trip), [
+            'title' => 'Labuan Bajo santai',
+            'start_date' => $trip->start_date->toDateString(),
+            'end_date' => $trip->end_date->toDateString(),
+            'timezone' => $trip->timezone,
+        ])->assertOk();
+
+        $this->assertSame(2, $trip->days()->count());
+    }
+
     public function test_owner_can_delete_trip(): void
     {
         $user = User::factory()->create();

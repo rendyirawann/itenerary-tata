@@ -65,6 +65,16 @@ Alpine.data('savedAccounts', () => ({
     },
 }));
 
+// Alpine menolak promise internal {isFromCancelledTransition} saat transisi
+// x-show dibatalkan (elemen disembunyikan lagi sebelum animasinya selesai, mis.
+// tombol + yang ikut hilang ketika dialog konfirmasi menutup). Itu bukan error,
+// jadi jangan sampai tercatat sebagai error di console Safari.
+window.addEventListener('unhandledrejection', (event) => {
+    if (event.reason && event.reason.isFromCancelledTransition) {
+        event.preventDefault();
+    }
+});
+
 window.Alpine = Alpine;
 Alpine.start();
 
