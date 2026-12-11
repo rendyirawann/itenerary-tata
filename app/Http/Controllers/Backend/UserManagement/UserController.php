@@ -2,33 +2,25 @@
 
 namespace App\Http\Controllers\Backend\UserManagement;
 
-use App\Support\ActivityRecorder;
-use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\ActivityRecorder;
+use Carbon\Carbon;
 // use App\Models\Skpd;
-use Spatie\Permission\Models\Role;
 use DB;
 use Hash;
-use Illuminate\Support\Arr;
-use Illuminate\View\View;
-use Illuminate\Http\RedirectResponse;
-use Auth;
-use Jenssegers\Agent\Agent;
-
-// FIX: Gunakan Facade DataTables yang benar agar tidak error
-use Yajra\DataTables\Facades\DataTables;
-
-use Carbon\Carbon;
-use Ramsey\Uuid\Uuid;
-use Illuminate\Support\Facades\Storage;
-
-use Spatie\Activitylog\Models\Activity;
-use Spatie\Activitylog\Traits\LogsActivity;
-
-// FIX: Tambahkan interface HasMiddleware dan class Middleware untuk Laravel 12
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
+// FIX: Gunakan Facade DataTables yang benar agar tidak error
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+use Jenssegers\Agent\Agent;
+use Ramsey\Uuid\Uuid;
+use Spatie\Activitylog\Models\Activity;
+// FIX: Tambahkan interface HasMiddleware dan class Middleware untuk Laravel 12
+use Spatie\Permission\Models\Role;
+use Yajra\DataTables\Facades\DataTables;
 
 class UserController extends Controller implements HasMiddleware
 {
@@ -58,10 +50,9 @@ class UserController extends Controller implements HasMiddleware
     {
         $roles = Role::orderBy('id', 'desc')
             ->get();
+
         return view('backend.user_management.user.index', compact('roles'));
     }
-
-
 
     public function getDataUsers(Request $request)
     {
@@ -73,12 +64,13 @@ class UserController extends Controller implements HasMiddleware
             // Pastikan where('name', ...) jika value dropdown adalah NAMA ROLE
             $postsQuery->when($request->filled('filterrole'), function ($query) use ($request) {
                 $filterrole = $request->filterrole;
+
                 return $query->whereHas('roles', function ($q) use ($filterrole) {
                     $q->where('name', $filterrole);
                 });
             });
 
-            if (!empty($request->search['value'])) {
+            if (! empty($request->search['value'])) {
                 $searchValue = $request->search['value'];
 
                 // Pecah kalimat pencarian berdasarkan spasi
@@ -86,7 +78,7 @@ class UserController extends Controller implements HasMiddleware
 
                 $postsQuery->where(function ($query) use ($keywords) {
                     foreach ($keywords as $word) {
-                        // Gunakan where (AND) untuk setiap kata, 
+                        // Gunakan where (AND) untuk setiap kata,
                         // artinya data harus mengandung SEMUA kata yang diketik
                         $query->where(function ($subQuery) use ($word) {
                             $subQuery->where('name', 'ILIKE', "%{$word}%")
@@ -120,6 +112,7 @@ class UserController extends Controller implements HasMiddleware
                     } else {
                         // Jika avatar kosong, tampilkan huruf pertama dari nama pengguna
                         $initial = strtoupper(substr($row->name, 0, 1));
+
                         return '<div class="d-flex align-items-center">
                                     <div class="symbol symbol-circle symbol-50px overflow-hidden me-3">
                                         <div class="symbol-label fs-3 bg-light-primary text-primary">' . $initial . '</div>
@@ -147,6 +140,7 @@ class UserController extends Controller implements HasMiddleware
                 ->addColumn('last_login_at', function ($row) {
                     if ($row->last_login) {
                         $formattedTime = Carbon::parse($row->last_login)->diffForHumans();
+
                         return '<div class="badge badge-light fw-bold">' . $formattedTime . '</div>';
                     } else {
                         return '<div class="badge badge-light fw-bold">Never logged in</div>';
@@ -160,6 +154,7 @@ class UserController extends Controller implements HasMiddleware
                         $formattedTime = Carbon::parse($row->created_at)
                             ->locale('id')  // Set locale to Indonesian
                             ->translatedFormat('d F Y, H:i');
+
                         return '<div class="badge badge-light fw-bold">' . $formattedTime . '</div>';
                     } else {
                         return '<div class="badge badge-light fw-bold">N/A</div>';
@@ -204,7 +199,6 @@ class UserController extends Controller implements HasMiddleware
                     return $x;
                 })
 
-
                 ->addColumn('status', function ($row) {
 
                     if ($row->isBanned()) {
@@ -212,7 +206,7 @@ class UserController extends Controller implements HasMiddleware
                         $ban = $row->bans()->latest()->first();
 
                         // Ban permanent
-                        if (!$ban->expired_at) {
+                        if (! $ban->expired_at) {
                             return '<span class="badge bg-danger">Banned</span>';
                         }
 
@@ -233,72 +227,60 @@ class UserController extends Controller implements HasMiddleware
                     return '<span class="badge bg-success">Active</span>';
                 })
 
-
-
-
-
                 ->rawColumns(['avatar', 'roles', 'last_login_at', 'last_login_ip', 'joined_date', 'action', 'status'])
                 ->make(true);
         }
     }
-
-
-
 
     /**
      * Show the form for creating a new resource.
      *
      * @return \Illuminate\Http\Response
      */
-
-
     public function store(Request $request)
     {
         $formattedTime = Carbon::now()->diffForHumans();
 
         $validator = \Validator::make($request->all(), [
-            'name'     => 'required|string|max:255',
+            'name' => 'required|string|max:255',
             'username' => 'required|string|max:100|unique:users,username|alpha_dash',
-            'no_wa'    => 'required|string|max:20|min:10|unique:users,no_wa',
-            'email'    => 'required|string|email|max:255|unique:users,email',
+            'no_wa' => 'required|string|max:20|min:10|unique:users,no_wa',
+            'email' => 'required|string|email|max:255|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
-            'avatar'   => 'nullable|mimes:jpg,png,svg|max:2048',
-            'roles'    => 'required',
+            'avatar' => 'nullable|mimes:jpg,png,svg|max:2048',
+            'roles' => 'required',
         ], [
-            'name.required'    => 'Nama Lengkap wajib diisi',
-            'name.max'         => 'Nama Lengkap maksimal 255 karakter',
+            'name.required' => 'Nama Lengkap wajib diisi',
+            'name.max' => 'Nama Lengkap maksimal 255 karakter',
 
-            'username.required'  => 'Username wajib diisi.',
-            'username.unique'    => 'Username sudah digunakan, pilih username lain.',
+            'username.required' => 'Username wajib diisi.',
+            'username.unique' => 'Username sudah digunakan, pilih username lain.',
             'username.alpha_dash' => 'Username hanya boleh huruf, angka, strip (-) dan underscore (_).',
-            'username.max'       => 'Username maksimal 100 karakter.',
+            'username.max' => 'Username maksimal 100 karakter.',
 
-            'no_wa.required'    => 'Nomor WhatsApp wajib diisi.',
-            'no_wa.string'      => 'Nomor WhatsApp harus berupa teks.',
-            'no_wa.max'         => 'Nomor WhatsApp maksimal 20 karakter.',
-            'no_wa.min'         => 'Nomor WhatsApp minimal 10 karakter.',
-            'no_wa.unique'      => 'Nomor WhatsApp sudah digunakan oleh pengguna lain.',
+            'no_wa.required' => 'Nomor WhatsApp wajib diisi.',
+            'no_wa.string' => 'Nomor WhatsApp harus berupa teks.',
+            'no_wa.max' => 'Nomor WhatsApp maksimal 20 karakter.',
+            'no_wa.min' => 'Nomor WhatsApp minimal 10 karakter.',
+            'no_wa.unique' => 'Nomor WhatsApp sudah digunakan oleh pengguna lain.',
 
             'email.required' => 'Email wajib diisi',
-            'email.email'    => 'Format Email tidak valid',
-            'email.unique'   => 'Email sudah terdaftar',
+            'email.email' => 'Format Email tidak valid',
+            'email.unique' => 'Email sudah terdaftar',
 
-            'password.required'  => 'Password wajib diisi',
-            'password.min'       => 'Kata Sandi minimal 8 karakter',
+            'password.required' => 'Password wajib diisi',
+            'password.min' => 'Kata Sandi minimal 8 karakter',
             'password.confirmed' => 'Kata Sandi tidak sama',
 
             'avatar.mimes' => 'Avatar harus format .jpg .png .svg',
-            'avatar.max'   => 'Ukuran file Avatar maksimal 2 MB',
+            'avatar.max' => 'Ukuran file Avatar maksimal 2 MB',
 
             'roles.required' => 'Role wajib diisi',
         ]);
 
-
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->errors()]);
         }
-
-
 
         // Logika penyimpanan data
         try {
@@ -309,7 +291,7 @@ class UserController extends Controller implements HasMiddleware
             // SIMPAN AVATAR (PAKAI POLA SAMA)
             // ===============================
             if ($request->hasFile('avatar')) {
-                $file      = $request->file('avatar');
+                $file = $request->file('avatar');
                 $extension = $file->getClientOriginalExtension();
 
                 $filename = 'avatar-' . $data->id . '-' . time() . '.' . $extension;
@@ -323,17 +305,15 @@ class UserController extends Controller implements HasMiddleware
                 $data->avatar = $filename;
             }
 
-            $data->id       = Uuid::uuid4();
-            $data->name     = $request->name;
+            $data->id = Uuid::uuid4();
+            $data->name = $request->name;
             $data->username = $request->username;
-            $data->no_wa    = $request->no_wa;
-            $data->email    = $request->email;
+            $data->no_wa = $request->no_wa;
+            $data->email = $request->email;
             $data->password = Hash::make($request->password);
             $data->assignRole($request->input('roles'));
 
-
             $data->save();
-
 
             // ===============================
             // FULL NEW SNAPSHOT
@@ -347,16 +327,17 @@ class UserController extends Controller implements HasMiddleware
             return response()->json([
                 'success' => 'Data berhasil disimpan.',
                 'time' => $formattedTime,
-                'judul' => 'Berhasil'
+                'judul' => 'Berhasil',
             ], 201);
         } catch (\Exception $e) {
             \DB::rollback();
             $errorMessage = $e->getMessage(); // Mendapatkan pesan kesalahan dari Exception
+
             return response()->json([
                 'error' => 'Terjadi kesalahan di aplikasi, hubungi Developer.',
                 'time' => $formattedTime,
                 'judul' => 'Aplikasi Error',
-                'errorMessage' => $errorMessage
+                'errorMessage' => $errorMessage,
             ], 500);
         }
     }
@@ -364,10 +345,8 @@ class UserController extends Controller implements HasMiddleware
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-
 
     /**
      * Display the specified resource.
@@ -409,6 +388,7 @@ class UserController extends Controller implements HasMiddleware
 
         if ($request->ajax()) {
             $html = view('backend.user_management.user.show', compact('data', 'totalActivity', 'totalLogin'))->render();
+
             return response()->json(['html' => $html]);
         }
 
@@ -424,7 +404,6 @@ class UserController extends Controller implements HasMiddleware
 
         $data = $postsQuery->get();
 
-
         // FIX: Hapus backslash "\"
         return DataTables::of($data)
 
@@ -435,6 +414,7 @@ class UserController extends Controller implements HasMiddleware
                 if (empty($data->created_at)) {
                     return '<div class="text-end"><label class="badge badge-warning">Belum Pernah Login</label></div>';
                 }
+
                 return '<div class="text-end"><label class="badge badge-info">'
                     . $data->created_at->diffForHumans() .
                     '</label></div>';
@@ -451,10 +431,10 @@ class UserController extends Controller implements HasMiddleware
             // IP + AGENT (AMAN)
             // =============================
             ->addColumn('ip', function ($data) {
-                $ip     = $data->properties['ip'] ?? '-';
+                $ip = $data->properties['ip'] ?? '-';
                 $browser = $data->properties['agent']['browser'] ?? '-';
 
-                //return $ip . ' | ' . $browser;
+                // return $ip . ' | ' . $browser;
                 return $ip;
             })
 
@@ -462,7 +442,7 @@ class UserController extends Controller implements HasMiddleware
             // OS + BROWSER (AMAN)
             // =============================
             ->addColumn('os', function ($data) {
-                $os      = $data->properties['agent']['os'] ?? '-';
+                $os = $data->properties['agent']['os'] ?? '-';
                 $browser = $data->properties['agent']['browser'] ?? '-';
 
                 return $os . ' - ' . $browser;
@@ -475,7 +455,7 @@ class UserController extends Controller implements HasMiddleware
                 $agent = $data->properties['agent'] ?? [];
 
                 $isDesktop = $agent['is_desktop'] ?? false;
-                $isMobile  = $agent['is_mobile'] ?? false;
+                $isMobile = $agent['is_mobile'] ?? false;
                 $deviceRaw = $agent['device'] ?? 'Unknown';
 
                 if ($isDesktop) {
@@ -489,7 +469,6 @@ class UserController extends Controller implements HasMiddleware
                 // Jika bukan desktop dan bukan mobile → unknown
                 return '<i class="ki-outline ki-question-2 text-danger me-2"></i>' . $deviceRaw;
             })
-
 
             ->rawColumns(['created_at', 'description', 'ip', 'os', 'device'])
             ->make(true);
@@ -515,6 +494,7 @@ class UserController extends Controller implements HasMiddleware
                 if (empty($data->created_at)) {
                     return '<div class="text-end"><label class="badge badge-warning">Belum Pernah Login</label></div>';
                 }
+
                 return '<div class="text-end"><label class="badge badge-info">'
                     . $data->created_at->diffForHumans() .
                     '</label></div>';
@@ -531,10 +511,10 @@ class UserController extends Controller implements HasMiddleware
             // IP + AGENT (AMAN)
             // =============================
             ->addColumn('ip', function ($data) {
-                $ip     = $data->properties['ip'] ?? '-';
+                $ip = $data->properties['ip'] ?? '-';
                 $browser = $data->properties['agent']['browser'] ?? '-';
 
-                //return $ip . ' | ' . $browser;
+                // return $ip . ' | ' . $browser;
                 return $ip;
             })
 
@@ -542,7 +522,7 @@ class UserController extends Controller implements HasMiddleware
             // OS + BROWSER (AMAN)
             // =============================
             ->addColumn('os', function ($data) {
-                $os      = $data->properties['agent']['os'] ?? '-';
+                $os = $data->properties['agent']['os'] ?? '-';
                 $browser = $data->properties['agent']['browser'] ?? '-';
 
                 return $os . ' - ' . $browser;
@@ -555,7 +535,7 @@ class UserController extends Controller implements HasMiddleware
                 $agent = $data->properties['agent'] ?? [];
 
                 $isDesktop = $agent['is_desktop'] ?? false;
-                $isMobile  = $agent['is_mobile'] ?? false;
+                $isMobile = $agent['is_mobile'] ?? false;
                 $deviceRaw = $agent['device'] ?? 'Unknown';
 
                 if ($isDesktop) {
@@ -569,7 +549,6 @@ class UserController extends Controller implements HasMiddleware
                 // Jika bukan desktop dan bukan mobile → unknown
                 return '<i class="ki-outline ki-question-2 text-danger me-2"></i>' . $deviceRaw;
             })
-
 
             ->rawColumns(['created_at', 'description', 'ip', 'os', 'device'])
             ->make(true);
@@ -597,12 +576,9 @@ class UserController extends Controller implements HasMiddleware
         return response()->json(['html' => $html]);
     }
 
-
-
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
@@ -666,11 +642,10 @@ class UserController extends Controller implements HasMiddleware
 
             $data->name = $request->name;
             $data->email = $request->email;
-            if (!empty($request->password)) {
+            if (! empty($request->password)) {
                 $data->password = Hash::make($request->password);
             }
             // $data->skpd_id = $request->skpd_id;
-
 
             $data->save();
 
@@ -694,10 +669,6 @@ class UserController extends Controller implements HasMiddleware
                 $data,
             );
 
-
-
-
-
             \DB::commit();
 
             return response()->json([
@@ -708,6 +679,7 @@ class UserController extends Controller implements HasMiddleware
         } catch (\Exception $e) {
             \DB::rollback();
             $errorMessage = $e->getMessage();
+
             return response()->json([
                 'error' => 'Terjadi kesalahan di aplikasi, hubungi Developer.',
                 'time' => $formattedTime,
@@ -716,7 +688,6 @@ class UserController extends Controller implements HasMiddleware
             ]);
         }
     }
-
 
     /**
      * Remove the specified resource from storage.
@@ -760,21 +731,20 @@ class UserController extends Controller implements HasMiddleware
             return response()->json([
                 'success' => 'Data berhasil dihapus',
                 'time' => $formattedTime,
-                'judul' => 'Berhasil'
+                'judul' => 'Berhasil',
             ]);
         } catch (\Exception $e) {
 
             \DB::rollback();
 
             return response()->json([
-                'error'        => 'Data Gagal dihapus',
-                'time'         => $formattedTime,
-                'judul'        => 'Gagal',
-                'errorMessage' => $e->getMessage()
+                'error' => 'Data Gagal dihapus',
+                'time' => $formattedTime,
+                'judul' => 'Gagal',
+                'errorMessage' => $e->getMessage(),
             ]);
         }
     }
-
 
     public function massDelete(Request $request)
     {
@@ -784,7 +754,7 @@ class UserController extends Controller implements HasMiddleware
 
             $ids = $request->ids;
 
-            if (!empty($ids)) {
+            if (! empty($ids)) {
                 // Dapatkan data pengguna yang akan dihapus untuk logging
                 $users = User::whereIn('id', $ids)->get();
 
@@ -816,17 +786,18 @@ class UserController extends Controller implements HasMiddleware
 
                 return response()->json([
                     'status' => 'success',
-                    'message' => count($ids) . ' users deleted successfully!'
+                    'message' => count($ids) . ' users deleted successfully!',
                 ]);
             } else {
                 return response()->json([
                     'status' => 'error',
-                    'message' => 'No users selected for deletion.'
+                    'message' => 'No users selected for deletion.',
                 ]);
             }
         } catch (\Exception $e) {
             \DB::rollback();
             $errorMessage = $e->getMessage(); // Mendapatkan pesan kesalahan dari Exception
+
             return response()->json(['error' => 'Data Gagal dihapus', 'time' => $formattedTime, 'judul' => 'Gagal', 'errorMessage' => $errorMessage]);
         }
     }
@@ -861,7 +832,7 @@ class UserController extends Controller implements HasMiddleware
         // Ban user
         $user->ban([
             'comment' => $request->reason,
-            'expired_at' => $expired
+            'expired_at' => $expired,
         ]);
 
         // Log activity
@@ -869,16 +840,15 @@ class UserController extends Controller implements HasMiddleware
             ->causedBy(auth()->user())
             ->performedOn($user)
             ->withProperties([
-                'reason'     => $request->reason,
-                'duration'   => $request->duration,
+                'reason' => $request->reason,
+                'duration' => $request->duration,
                 'expired_at' => $expired,
-                'ip'         => $request->ip(),
+                'ip' => $request->ip(),
             ])
             ->log('Membanned user: ' . $user->name);
 
         return response()->json(['success' => 'User berhasil diban']);
     }
-
 
     public function unban(Request $request, $id)
     {
@@ -895,7 +865,7 @@ class UserController extends Controller implements HasMiddleware
             ->causedBy(auth()->user())
             ->performedOn($user)
             ->withProperties([
-                'ip' => $request->ip()
+                'ip' => $request->ip(),
             ])
             ->log('Mengaktifkan kembali user: ' . $user->name);
 

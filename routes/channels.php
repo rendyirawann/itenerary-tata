@@ -17,7 +17,7 @@ Broadcast::channel('online-users', function ($user) {
             'name' => $user->name,
             'email' => $user->email,
             'avatar_url' => $user->avatar ? asset('storage/user/avatar/' . $user->avatar) : null,
-            'initials' => substr($user->name, 0, 1)
+            'initials' => substr($user->name, 0, 1),
         ];
     }
 });

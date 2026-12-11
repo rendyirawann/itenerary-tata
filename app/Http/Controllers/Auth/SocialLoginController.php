@@ -3,13 +3,12 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Support\ActivityRecorder;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\ActivityRecorder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
-use Jenssegers\Agent\Agent;
 
 class SocialLoginController extends Controller
 {
@@ -23,7 +22,7 @@ class SocialLoginController extends Controller
         $providerKey = $this->normalizeProvider($provider);
 
         // Check if provider is enabled
-        if (!Setting::get("social_{$providerKey}_enabled")) {
+        if (! Setting::get("social_{$providerKey}_enabled")) {
             return redirect()->route('login')->with('error', 'Login dengan ' . ucfirst($providerKey) . ' tidak diaktifkan.');
         }
 
@@ -41,7 +40,7 @@ class SocialLoginController extends Controller
         $providerKey = $this->normalizeProvider($provider);
 
         // Check if provider is enabled
-        if (!Setting::get("social_{$providerKey}_enabled")) {
+        if (! Setting::get("social_{$providerKey}_enabled")) {
             return redirect()->route('login')->with('error', 'Login dengan ' . ucfirst($providerKey) . ' tidak diaktifkan.');
         }
 

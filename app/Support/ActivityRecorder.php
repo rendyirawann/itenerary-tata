@@ -31,9 +31,13 @@ class ActivityRecorder
      * breakdown and the diff view never have to guess it from wording.
      */
     public const CREATE = 'create';
+
     public const UPDATE = 'update';
+
     public const DELETE = 'delete';
+
     public const LOGIN = 'login';
+
     public const LOGOUT = 'logout';
 
     /** Keys that must never reach the activity log. */
