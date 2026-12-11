@@ -120,7 +120,6 @@ erDiagram
 
 ```bash
 php artisan migrate --force                       # buat/ubah tabel
-php artisan db:seed --force                       # role + akun Superadmin (idempoten)
-php artisan db:seed --class=SampleTripSeeder      # contoh trip (opsional)
+php artisan db:seed --force                       # role + akun Superadmin (idempoten), tanpa data dummy
 php artisan migrate --pretend                     # lihat SQL tanpa menjalankan
 ```

@@ -7,14 +7,20 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 ### Ditambahkan
 - Menu pilihan setelah login ala profil Netflix (`/menu`): **Trip Saya**, **Panel Admin**, dan **Trip Baru**, dengan hati pink melayang. User tanpa akses panel admin langsung ke daftar trip.
 - Tautan "Trip Saya" dan "Ganti menu" di panel admin, serta "Ganti menu" di menu akun aplikasi trip.
+- Tombol hapus yang mudah ditemukan untuk hari (di samping tombol ubah), tiap pengeluaran, dan trip (menu trip). Semua tetap lewat dialog konfirmasi.
 
 ### Diubah
 - Aplikasi sepenuhnya privat (khusus Tata): `/` selalu ke halaman masuk, tanpa beranda publik. `robots.txt` menolak seluruh situs dan `sitemap.xml` kosong.
 - Halaman masuk kembali ke `/admin/login` (juga `/admin/register`, `/admin/forgot-password`, `/admin/reset-password`). Alamat pendek `/login` dan lainnya dialihkan sementara (302).
 - Setelah login diarahkan ke menu pilihan, atau ke halaman yang tadi dituju.
 
+### Dihapus
+- `SampleTripSeeder`. Seeder kini hanya berisi data master (role & permission) dan akun Tata, tanpa data dummy.
+
 ### Diperbaiki
 - Header panel admin tidak lagi terpotong di layar 320px.
+- Hari yang dihapus tidak lagi muncul kembali setelah trip diubah; tanggal pulang mengikuti jumlah hari.
+- Tidak ada lagi "Unhandled Promise Rejection" di console Safari saat dialog konfirmasi menutup (transisi Alpine yang dibatalkan).
 
 ## [1.0.0] — 2026-12-11
 

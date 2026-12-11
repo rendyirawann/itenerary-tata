@@ -33,8 +33,7 @@ npm install
 cp .env.example .env
 php artisan key:generate
 # isi DB_* dan SEED_ADMIN_PASSWORD di .env
-php artisan migrate --seed
-php artisan db:seed --class=SampleTripSeeder   # opsional: contoh trip
+php artisan migrate --seed                     # tabel + role + akun Tata (tanpa data dummy)
 npm run build                                  # atau `npm run dev` saat mengembangkan
 php artisan serve --port=8881
 ```

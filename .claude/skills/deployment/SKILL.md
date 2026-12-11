@@ -33,7 +33,7 @@ Panduan lengkap: `docs/DEPLOYMENT.md`. Ringkasnya:
    ```
 
    - Seeder idempoten: akun yang ada tidak ditimpa.
-   - Opsional: `--class=SampleTripSeeder`.
+   - Hanya data master (role & permission) + akun Tata; tidak ada data dummy.
 5. Izin & cache:
    - `storage/` dan `bootstrap/cache` writable oleh web server.
    - `php artisan storage:link && php artisan optimize`.

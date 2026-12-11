@@ -24,7 +24,7 @@ Planner trip pribadi (untuk Tata) berbasis Laravel 12. Pengguna utama membuka ap
 | Analisis statis | `vendor/bin/phpstan analyse` (Larastan level 5, baseline untuk kode lama) |
 | JS/CSS | `npm run lint`, `npm run format` |
 | Audit | `composer audit`, `npm audit --omit=dev` |
-| Seeder | `php artisan db:seed` (role + Superadmin dari `SEED_ADMIN_*`), `--class=SampleTripSeeder` |
+| Seeder | `php artisan db:seed`: hanya data master (role & permission) + akun Superadmin dari `SEED_ADMIN_*`. **Tanpa data dummy.** |
 
 `php artisan tinker` menampilkan prompt “Trust project?”. Jawab `y` (`echo y | php artisan tinker ...`) atau hindari tinker.
 

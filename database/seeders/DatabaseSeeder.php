@@ -5,10 +5,10 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 
 /**
- * Seeder utama: role & permission + akun Superadmin (Tata).
+ * Seeder utama: hanya data master (role & permission) dan akun Superadmin (Tata).
  *
- * Contoh trip dari catatan Tata tidak ikut otomatis; jalankan terpisah:
- *   php artisan db:seed --class=SampleTripSeeder --force
+ * Sengaja tanpa data dummy: trip, hari, kegiatan, dan pengeluaran dibuat
+ * sendiri oleh Tata dari aplikasi.
  */
 class DatabaseSeeder extends Seeder
 {

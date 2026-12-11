@@ -125,11 +125,7 @@ php artisan db:seed --force
 
 Setelah login berhasil, **hapus nilai `SEED_ADMIN_PASSWORD` dari `.env`** (cukup dikosongkan). Password sudah tersimpan ter-hash di database.
 
-Opsional, untuk mengisi contoh trip dari catatan Tata (Jogja, Labuan Bajo, Bandung, Bali, Lombok, Jawa Timur, Malang):
-
-```bash
-php artisan db:seed --class=SampleTripSeeder --force
-```
+Tidak ada data dummy: setelah seeder, database hanya berisi akun Tata, role & permission, dan pengaturan bawaan. Semua trip dibuat sendiri dari aplikasi.
 
 ## 7. Izin folder & cache produksi
 
