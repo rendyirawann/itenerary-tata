@@ -13,7 +13,14 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'Itenerary Tata'),
+
+    /*
+    | Deskripsi singkat aplikasi — dipakai untuk meta description, manifest,
+    | dan OG image. Diatur lewat APP_DESCRIPTION.
+    */
+
+    'description' => env('APP_DESCRIPTION', 'Planner trip pribadi untuk menyusun jadwal harian, lokasi, budget, dan pengeluaran perjalanan, lengkap dengan checklist dan pengingat.'),
 
     /*
     |--------------------------------------------------------------------------
@@ -78,11 +85,11 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => env('APP_LOCALE', 'id'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
-    'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
+    'faker_locale' => env('APP_FAKER_LOCALE', 'id_ID'),
 
     /*
     |--------------------------------------------------------------------------

@@ -3,14 +3,15 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use App\Models\Table;
-use App\Models\Category;
-use App\Models\Menu;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 
+/**
+ * Seeder utama: role & permission + akun Superadmin (Tata).
+ *
+ * Contoh trip dari catatan Tata tidak ikut otomatis; jalankan terpisah:
+ *   php artisan db:seed --class=SampleTripSeeder --force
+ */
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
     public function run(): void
     {
         $this->call([

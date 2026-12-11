@@ -8,15 +8,17 @@ use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 use Cog\Contracts\Ban\Bannable as BannableContract;
 use Cog\Laravel\Ban\Traits\Bannable;
-use Illuminate\Database\Eloquent\Concerns\HasUuids; // 1. Ini penawar errornya
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use NotificationChannels\WebPush\HasPushSubscriptions;
 
 class User extends Authenticatable implements BannableContract
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    // 2. Masukkan HasUuids ke dalam use
-    use HasFactory, Notifiable, HasRoles, Bannable, HasUuids;
+    use Bannable, HasFactory, HasPushSubscriptions, HasRoles, HasUuids, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -48,6 +50,9 @@ class User extends Authenticatable implements BannableContract
     protected $hidden = [
         'password',
         'remember_token',
+        'nik',
+        'last_ip',
+        'social_id',
     ];
 
     /**
@@ -129,5 +134,31 @@ class User extends Authenticatable implements BannableContract
     public function getRoleLabelAttribute(): string
     {
         return $this->roles->first()->name ?? 'User';
+    }
+
+    /**
+     * Trip yang dibuat user ini.
+     *
+     * @return HasMany<Trip, $this>
+     */
+    public function trips(): HasMany
+    {
+        return $this->hasMany(Trip::class);
+    }
+
+    /**
+     * Trip milik orang lain yang dibagikan ke user ini.
+     *
+     * @return BelongsToMany<Trip, $this>
+     */
+    public function sharedTrips(): BelongsToMany
+    {
+        return $this->belongsToMany(Trip::class)->withTimestamps();
+    }
+
+    /** Nama depan untuk sapaan di UI ("Hai, Tata"). */
+    public function getFirstNameAttribute(): string
+    {
+        return Str::of((string) $this->name)->trim()->explode(' ')->first() ?: 'Kamu';
     }
 }

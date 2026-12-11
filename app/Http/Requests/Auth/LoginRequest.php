@@ -2,11 +2,13 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\Cache; // Wajib import Cache
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -51,21 +53,31 @@ class LoginRequest extends FormRequest
             ])->status(429);
         }
 
-        // 3. DETEKSI TIPE LOGIN (Email / No WA / Nama)
-        $loginValue = $this->input('email');
+        // 3. DETEKSI TIPE LOGIN (Email / No WA / Username / Nama)
+        $loginValue = trim((string) $this->input('email'));
 
         if (filter_var($loginValue, FILTER_VALIDATE_EMAIL)) {
             $field = 'email';
+            $loginValue = mb_strtolower($loginValue);
         } elseif (is_numeric($loginValue)) {
             $field = 'no_wa';
+        } elseif (User::query()->where('username', mb_strtolower($loginValue))->exists()) {
+            $field = 'username';
+            $loginValue = mb_strtolower($loginValue);
         } else {
-            $field = 'name'; // Asumsi kolom di DB adalah 'name'
+            // Kompatibilitas lama: login memakai nama lengkap.
+            $field = 'name';
         }
 
         // 4. COBA LOGIN
         if (! Auth::attempt([$field => $loginValue, 'password' => $this->input('password')], $this->boolean('remember'))) {
 
             // === JIKA LOGIN GAGAL ===
+            // Identitas di-hash agar log tidak menyimpan data pribadi utuh.
+            Log::channel('security')->warning('Login gagal', [
+                'identity' => substr(hash('sha256', Str::lower($loginValue)), 0, 16),
+                'ip' => $this->ip(),
+            ]);
 
             // Ambil jumlah gagal sebelumnya dari Cache, lalu tambah 1
             $fails = Cache::get($failCounterKey, 0) + 1;
@@ -99,7 +111,7 @@ class LoginRequest extends FormRequest
 
             // Jika belum kena hukuman (baru salah 1x atau 2x), lempar error biasa
             throw ValidationException::withMessages([
-                'email' => 'Akun atau Password salah.',
+                'email' => 'Akun atau password salah.',
             ]);
         }
 

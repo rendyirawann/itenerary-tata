@@ -1,8 +1,16 @@
 <?php
 
+use App\Support\ErrorMessage;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -12,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         channels: __DIR__ . '/../routes/channels.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware) {
+    ->withMiddleware(function (Middleware $middleware): void {
 
         $middleware->alias([
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
@@ -21,16 +29,16 @@ return Application::configure(basePath: dirname(__DIR__))
             'forbid-banned-user' => \Cog\Laravel\Ban\Http\Middleware\ForbidBannedUser::class,
         ]);
 
-        // Runs on every request, including assets served through PHP:
-        // header hardening first, then the URL-signature guard.
+        // Berjalan di SEMUA request (termasuk halaman error): header keamanan,
+        // X-Robots-Tag, lalu penjaga signature URL.
         $middleware->prepend([
             \App\Http\Middleware\SecurityHeaders::class,
+            \App\Http\Middleware\SetRobotsTag::class,
             \App\Http\Middleware\BlockSuspiciousRequests::class,
         ]);
 
         $middleware->web(append: [
-            // Invalidates other sessions when the password changes and powers
-            // "logout other devices".
+            // Memutus sesi lain saat password berubah ("logout perangkat lain").
             \Illuminate\Session\Middleware\AuthenticateSession::class,
             \App\Http\Middleware\SanitizeInput::class,
             \App\Http\Middleware\CheckMaintenanceMode::class,
@@ -41,18 +49,57 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\SanitizeInput::class,
         ]);
 
-        // CSRF applies to every stateful route. Add a path here only for an
-        // endpoint that authenticates by signature instead (e.g. a webhook).
+        // CSRF berlaku untuk semua route stateful. Tambahkan path di sini HANYA
+        // untuk webhook eksternal yang diverifikasi lewat signature.
         $middleware->validateCsrfTokens(except: []);
 
-        // Only trust a reverse proxy when one is actually configured —
-        // trusting "*" without a proxy would let a client spoof its own IP
-        // through X-Forwarded-For and defeat the rate limiter.
-        if ($proxies = env('TRUSTED_PROXIES')) {
-            $middleware->trustProxies(at: $proxies === '*' ? '*' : explode(',', $proxies));
-        }
+        $middleware->redirectGuestsTo(fn () => route('login'));
+        $middleware->redirectUsersTo(fn () => route('trips.index'));
+
+        // Proxy tepercaya dibaca dari config/trustedproxy.php (TRUSTED_PROXIES)
+        // oleh middleware TrustProxies bawaan.
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        // Never leak stack traces or SQL through an XHR response.
-        $exceptions->dontReport([]);
+
+        // Akses ditolak dicatat sebagai event keamanan (tanpa data sensitif).
+        // Memakai render() karena HttpException tidak pernah melewati report().
+        $exceptions->render(function (AccessDeniedHttpException $e, Request $request): null {
+            Log::channel('security')->warning('Akses ditolak (403)', [
+                'user_id' => $request->user()?->getKey(),
+                'ip' => $request->ip(),
+                'path' => $request->path(),
+            ]);
+
+            return null;
+        });
+
+        // Semua respon JSON memakai bentuk {status, message, errors?}.
+        $exceptions->render(function (Throwable $e, Request $request): ?JsonResponse {
+            if (! $request->expectsJson() && ! $request->is('api/*')) {
+                return null;
+            }
+
+            if ($e instanceof ValidationException) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Masih ada data yang belum sesuai. Cek lagi ya.',
+                    'errors' => $e->errors(),
+                ], $e->status);
+            }
+
+            if ($e instanceof AuthenticationException) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Sesi berakhir. Silakan masuk lagi.',
+                ], 401);
+            }
+
+            $status = $e instanceof HttpExceptionInterface ? $e->getStatusCode() : 500;
+            $headers = $e instanceof HttpExceptionInterface ? $e->getHeaders() : [];
+
+            return response()->json([
+                'status' => 'error',
+                'message' => ErrorMessage::for($status, $e, $headers),
+            ], $status, $headers);
+        });
     })->create();

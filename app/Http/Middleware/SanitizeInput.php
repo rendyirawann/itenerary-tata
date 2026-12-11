@@ -31,6 +31,7 @@ class SanitizeInput extends TransformsRequest
         'token',
         '_token',
         'remember',
+        'endpoint',
     ];
 
     /** Markup is preserved for these keys (still NUL/control stripped). */
@@ -83,6 +84,13 @@ class SanitizeInput extends TransformsRequest
             '',
             $value
         ) ?? $value;
+
+        // Teks biasa (tanpa tag HTML) tidak disentuh lagi, agar catatan seperti
+        // "beli tiket online = lebih murah" atau "<3" tidak ikut terpotong.
+        // Output tetap aman karena selalu di-escape oleh Blade / x-text.
+        if (! preg_match('/<\s*[a-z!\/]/i', $value)) {
+            return $value;
+        }
 
         // Inline event handlers: onclick="...", onerror='...', onload=...
         $value = preg_replace(

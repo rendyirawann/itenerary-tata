@@ -106,7 +106,7 @@ class SocialLoginController extends Controller
 
         ActivityRecorder::loggedIn('Login via ' . ucfirst($providerKey));
 
-        return redirect()->intended(route('dashboard'));
+        return redirect()->intended(route('trips.index'));
     }
 
     /**

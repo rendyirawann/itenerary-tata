@@ -20,9 +20,13 @@ return [
         'report_only' => env('SECURITY_CSP_REPORT_ONLY', false),
         'upgrade_insecure' => env('SECURITY_CSP_UPGRADE_INSECURE', false),
 
-        // Extra origins appended to script-src / style-src / connect-src.
-        // e.g. SECURITY_CSP_EXTRA_HOSTS="https://maps.googleapis.com https://tiles.example.com"
+        // Origin tambahan untuk script/style/connect/frame-src (pisah spasi).
+        // mis. SECURITY_CSP_EXTRA_HOSTS="https://tiles.example.com"
         'extra_hosts' => array_filter(explode(' ', (string) env('SECURITY_CSP_EXTRA_HOSTS', ''))),
+
+        // Host websocket Reverb yang diizinkan di connect-src (ws:// & wss://).
+        'websocket_host' => trim((string) env('REVERB_HOST', ''), "\"' "),
+        'websocket_port' => (string) env('REVERB_PORT', ''),
     ],
 
     /*
@@ -66,7 +70,8 @@ return [
         'password' => (int) env('RATE_LIMIT_PASSWORD', 5),
 
         // Write operations (POST/PUT/PATCH/DELETE) per authenticated user.
-        'write' => (int) env('RATE_LIMIT_WRITE', 60),
+        // Cukup longgar untuk centang-centang cepat di halaman trip.
+        'write' => (int) env('RATE_LIMIT_WRITE', 120),
 
         // JSON API surface.
         'api' => (int) env('RATE_LIMIT_API', 60),

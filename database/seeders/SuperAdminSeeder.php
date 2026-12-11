@@ -9,11 +9,14 @@ use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 /**
- * Membuat akun Superadmin awal.
+ * Membuat akun Superadmin awal (default: akun Tata).
  *
- * Kredensial dibaca dari .env (SEED_ADMIN_*). Jika password kosong, password
- * acak dibuat dan ditampilkan sekali di terminal — tidak pernah di-hardcode
- * agar tidak bocor lewat repository.
+ * Nama, username, dan email punya default di config/itinerary.php dan bisa
+ * ditimpa lewat .env (SEED_ADMIN_*). Password HANYA dari SEED_ADMIN_PASSWORD di .env
+ * server — tidak pernah di-hardcode karena repository bersifat publik. Jika
+ * kosong, password acak dibuat dan ditampilkan sekali di terminal.
+ *
+ * Aman dijalankan ulang: akun yang sudah ada tidak diubah passwordnya.
  */
 class SuperAdminSeeder extends Seeder
 {
@@ -23,8 +26,9 @@ class SuperAdminSeeder extends Seeder
 
         $role = Role::firstOrCreate(['name' => 'Superadmin', 'guard_name' => 'web']);
 
-        $email = (string) env('SEED_ADMIN_EMAIL', 'admin@example.com');
-        $password = (string) env('SEED_ADMIN_PASSWORD', '');
+        $config = (array) config('itinerary.seed_admin');
+        $email = mb_strtolower((string) ($config['email'] ?? 'tatacantik@gmail.com'));
+        $password = (string) ($config['password'] ?? '');
         $generated = $password === '';
 
         if ($generated) {
@@ -34,8 +38,8 @@ class SuperAdminSeeder extends Seeder
         $user = User::firstOrCreate(
             ['email' => $email],
             [
-                'name' => (string) env('SEED_ADMIN_NAME', 'Administrator'),
-                'username' => (string) env('SEED_ADMIN_USERNAME', 'admin'),
+                'name' => (string) ($config['name'] ?? 'Tata'),
+                'username' => mb_strtolower((string) ($config['username'] ?? 'tatacantik')),
                 'password' => $password,
                 'email_verified_at' => now(),
                 'is_active' => true,

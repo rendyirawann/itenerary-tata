@@ -11,18 +11,19 @@ return new class extends Migration
      */
     private function defaults(): array
     {
-        $appName = config('app.name', 'StarterTemp');
-
+        // Identity keys are left blank on purpose: an empty value makes
+        // App\Support\Brand fall back to APP_NAME / APP_DESCRIPTION /
+        // config/seo.php, so renaming the app only needs a .env change.
         return [
-            'site_short_name' => \Illuminate\Support\Str::limit($appName, 12, ''),
-            'site_tagline' => 'Modern Admin Dashboard',
-            'site_description' => $appName . ' — panel administrasi modern untuk mengelola pengguna, hak akses, dan operasional aplikasi Anda.',
-            'site_keywords' => strtolower($appName) . ', admin panel, dashboard, manajemen pengguna, laravel',
-            'site_author' => 'Rendy Irawan',
-            'site_favicon' => 'assets/media/branding/favicon.ico',
-            'site_og_image' => 'assets/media/branding/og-image.png',
-            'site_theme_color' => '#4f46e5',
-            'seo_robots' => 'noindex, nofollow',
+            'site_short_name' => '',
+            'site_tagline' => '',
+            'site_description' => '',
+            'site_keywords' => '',
+            'site_author' => '',
+            'site_favicon' => '',
+            'site_og_image' => '',
+            'site_theme_color' => '',
+            'seo_robots' => '',
             'seo_twitter_handle' => '',
             'seo_google_verification' => '',
             // Self-service registration is off by default on an admin panel.

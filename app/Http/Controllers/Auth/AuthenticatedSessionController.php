@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -56,28 +57,30 @@ class AuthenticatedSessionController extends Controller
         ])->save();
 
         ActivityRecorder::loggedIn();
+        Log::channel('security')->info('Login berhasil', ['user_id' => $user->getKey(), 'ip' => $request->ip()]);
 
         if ($request->expectsJson()) {
             return response()->json([
                 'status' => 'success',
                 'message' => 'Login berhasil, mengalihkan...',
-                'redirect' => route('dashboard'),
+                'redirect' => route('trips.index'),
             ]);
         }
 
-        return redirect()->intended(route('dashboard'));
+        return redirect()->intended(route('trips.index'));
     }
 
     public function destroy(Request $request): RedirectResponse
     {
         // Recorded before the guard forgets who was acting.
         ActivityRecorder::loggedOut();
+        Log::channel('security')->info('Logout', ['user_id' => $request->user()?->getKey(), 'ip' => $request->ip()]);
 
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect()->route('login')->with('status', 'Sampai jumpa lagi! 👋');
     }
 
     /** Banned or deactivated accounts must not hold a session. */

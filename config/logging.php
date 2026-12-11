@@ -65,6 +65,16 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Event keamanan (login, logout, reset password, akses ditolak, berbagi
+        // trip). Tidak pernah berisi password, token, atau isi .env.
+        'security' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/security.log'),
+            'level' => 'info',
+            'days' => (int) env('LOG_SECURITY_DAYS', 30),
+            'replace_placeholders' => true,
+        ],
+
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),
