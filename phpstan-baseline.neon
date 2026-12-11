@@ -109,12 +109,6 @@ parameters:
 			path: app/Http/Controllers/Backend/UserManagement/RoleController.php
 
 		-
-			message: '#^Method App\\Http\\Controllers\\Backend\\UserManagement\\UserController\:\:destroy\(\) should return Illuminate\\Http\\Response but returns Illuminate\\Http\\JsonResponse\.$#'
-			identifier: return.type
-			count: 2
-			path: app/Http/Controllers/Backend/UserManagement/UserController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\Backend\\UserManagement\\UserController\:\:edit\(\) should return Illuminate\\Http\\Response but returns Illuminate\\Http\\JsonResponse\.$#'
 			identifier: return.type
 			count: 1

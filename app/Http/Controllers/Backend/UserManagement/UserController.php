@@ -9,6 +9,7 @@ use Carbon\Carbon;
 // use App\Models\Skpd;
 use DB;
 use Hash;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -172,28 +173,37 @@ class UserController extends Controller implements HasMiddleware
                             </button>
                             <ul class="dropdown-menu dropdown-menu-dark fs-6">';
 
-                    // 1. Cek Permission Show
-                    if ($user->username == 'superadmin') {
+                    // Aksi mengikuti permission (dulu terkunci ke username "superadmin").
+                    // Hapus & ban tidak ditampilkan untuk akun sendiri.
+                    $isSelf = $row->id === $user->id;
+                    $hasAction = false;
+
+                    if ($user->can('user.show')) {
+                        $hasAction = true;
                         $x .= '<li><a class="dropdown-item btn px-3 btn-detail" href="javascript:void(0)" data-id="' . $row->id . '" >Detail</a></li>';
                     }
 
-                    // 2. Cek Permission Edit
-                    if ($user->username == 'superadmin') {
+                    if ($user->can('user.edit')) {
+                        $hasAction = true;
                         $x .= '<li><a class="dropdown-item btn px-3 btn-edit" href="javascript:void(0)" data-id="' . $row->id . '" >Edit</a></li>';
                     }
 
-                    // 3. Cek Permission Delete
-                    if ($user->username == 'superadmin') {
+                    if ($user->can('user.delete') && ! $isSelf) {
+                        $hasAction = true;
                         $x .= '<li><a class="dropdown-item btn px-3" data-id="' . $row->id . '" data-bs-toggle="modal" data-bs-target="#Modal_Hapus_Data" id="getDeleteId">Hapus</a></li>';
                     }
 
-                    // 4. Cek Permission Ban
-                    if ($user->username == 'superadmin') {
+                    if ($user->can('user.ban') && ! $isSelf) {
+                        $hasAction = true;
                         if ($row->isBanned()) {
                             $x .= '<li><a class="dropdown-item px-3 text-success" href="javascript:void(0)" onclick="unbanUser(\'' . $row->id . '\')">Unbanned</a></li>';
                         } else {
                             $x .= '<li><a class="dropdown-item px-3 text-danger" href="javascript:void(0)" onclick="openBanModal(\'' . $row->id . '\')">Banned</a></li>';
                         }
+                    }
+
+                    if (! $hasAction) {
+                        $x .= '<li><span class="dropdown-item px-3 text-gray-500">Tidak ada aksi</span></li>';
                     }
 
                     $x .= '</ul></div>';
@@ -692,14 +702,22 @@ class UserController extends Controller implements HasMiddleware
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Hapus user (bukan akun sendiri). Membalas JSON format lama panel admin.
      *
-     * @param  int  $id
-     * @return Response
+     * @param  string  $id
      */
-    public function destroy(Request $request, $id)
+    public function destroy(Request $request, $id): JsonResponse
     {
         $formattedTime = Carbon::now()->diffForHumans();
+
+        // Cegah menghapus akun sendiri (bisa mengunci pemilik dari aplikasinya).
+        if ((string) $id === (string) auth()->id()) {
+            return response()->json([
+                'error' => 'Kamu tidak bisa menghapus akunmu sendiri.',
+                'time' => $formattedTime,
+                'judul' => 'Gagal',
+            ]);
+        }
 
         try {
             DB::beginTransaction();
@@ -755,6 +773,15 @@ class UserController extends Controller implements HasMiddleware
             DB::beginTransaction();
 
             $ids = $request->ids;
+
+            if (in_array((string) auth()->id(), array_map('strval', (array) $ids), true)) {
+                DB::rollBack();
+
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Akunmu sendiri tidak bisa ikut dihapus. Hapus centangnya dulu, ya.',
+                ]);
+            }
 
             if (! empty($ids)) {
                 // Dapatkan data pengguna yang akan dihapus untuk logging
