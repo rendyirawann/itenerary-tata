@@ -1,0 +1,65 @@
+/* ==========================================================================
+   Tema pink Itenerary Tata untuk panel admin (Metronic).
+   Dimuat setelah style.bundle.css & app-shell.css: hanya menimpa variabel
+   warna Bootstrap/Metronic sehingga seluruh komponen ikut berubah.
+   ========================================================================== */
+
+:root,
+[data-bs-theme='light'] {
+    --bs-primary: #db2777;
+    --bs-primary-rgb: 219, 39, 119;
+    --bs-primary-active: #be185d;
+    --bs-primary-light: #fdf2f8;
+    --bs-primary-inverse: #ffffff;
+    --bs-primary-clarity: rgba(219, 39, 119, 0.2);
+    --bs-primary-bg-subtle: #fce7f3;
+    --bs-primary-border-subtle: #fbcfe8;
+    --bs-primary-text-emphasis: #831843;
+
+    --bs-link-color: #db2777;
+    --bs-link-color-rgb: 219, 39, 119;
+    --bs-link-hover-color: #be185d;
+    --bs-link-hover-color-rgb: 190, 24, 93;
+
+    --bs-component-active-bg: #db2777;
+    --bs-component-hover-color: #db2777;
+    --bs-component-checked-bg: #db2777;
+    --bs-focus-ring-color: rgba(219, 39, 119, 0.25);
+
+    --app-reveal-bg: #fdf2f8;
+    --app-reveal-tile: #fce7f3;
+    --app-reveal-p1: #f472b6;
+    --app-reveal-p2: #db2777;
+}
+
+[data-bs-theme='dark'] {
+    --bs-primary: #ec4899;
+    --bs-primary-rgb: 236, 72, 153;
+    --bs-primary-active: #f472b6;
+    --bs-primary-light: #2a1220;
+    --bs-primary-inverse: #ffffff;
+    --bs-primary-clarity: rgba(236, 72, 153, 0.2);
+    --bs-primary-bg-subtle: #3b0a24;
+    --bs-primary-border-subtle: #831843;
+    --bs-primary-text-emphasis: #f9a8d4;
+
+    --bs-link-color: #f472b6;
+    --bs-link-color-rgb: 244, 114, 182;
+    --bs-link-hover-color: #f9a8d4;
+    --bs-link-hover-color-rgb: 249, 168, 212;
+
+    --bs-component-active-bg: #ec4899;
+    --bs-component-hover-color: #f472b6;
+    --bs-component-checked-bg: #ec4899;
+    --bs-focus-ring-color: rgba(236, 72, 153, 0.3);
+
+    --app-reveal-bg: #1a0b13;
+    --app-reveal-tile: #2a1220;
+    --app-reveal-p1: #f472b6;
+    --app-reveal-p2: #ec4899;
+}
+
+.form-check-input:checked {
+    background-color: var(--bs-primary);
+    border-color: var(--bs-primary);
+}

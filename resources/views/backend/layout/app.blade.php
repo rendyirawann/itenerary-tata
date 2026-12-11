@@ -24,6 +24,7 @@
     <link href="{{ asset('assets/plugins/global/plugins.bundle.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('assets/css/style.bundle.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('assets/css/app-shell.css') }}" rel="stylesheet" type="text/css" />
+    <link href="{{ asset('assets/css/app-pink.css') }}?v={{ @filemtime(public_path('assets/css/app-pink.css')) }}" rel="stylesheet" type="text/css" />
     <!--end::Global Stylesheets Bundle-->
 
     <style>
