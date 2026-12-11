@@ -45,8 +45,8 @@ Tidak memakai COEP/COOP/CORP ketat agar aset & Safari tidak terblokir.
 |---|---|---|
 | `web` | user ID atau IP | `RATE_LIMIT_WEB`=300 |
 | `write` | user ID atau IP | `RATE_LIMIT_WRITE`=120 |
-| `login` | email+IP | `RATE_LIMIT_LOGIN`=5 |
-| `password` | IP | `RATE_LIMIT_PASSWORD`=5 |
+| `login` | email+IP (plus 4× per IP) | `RATE_LIMIT_LOGIN`=5 |
+| `password` | email+IP | `RATE_LIMIT_PASSWORD`=5 |
 | `api` | user ID atau IP | `RATE_LIMIT_API`=60 |
 
 Respons 429 menyertakan `Retry-After`. Di belakang proxy, isi `TRUSTED_PROXIES` agar IP asli terbaca.
