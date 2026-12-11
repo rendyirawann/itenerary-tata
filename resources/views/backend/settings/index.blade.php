@@ -262,10 +262,11 @@
                                     <label class="form-label fw-semibold" for="site_theme_color">Theme Color</label>
                                     <div class="d-flex align-items-center gap-3">
                                         <input type="color" class="form-control form-control-color"
-                                            id="site_theme_color_picker" value="{{ $value('site_theme_color', '#4f46e5') }}"
+                                            id="site_theme_color_picker" value="{{ $value('site_theme_color') ?: config('seo.theme_color', '#DB2777') }}"
                                             aria-label="Pilih theme color" />
                                         <input type="text" class="form-control form-control-solid" id="site_theme_color"
-                                            name="site_theme_color" value="{{ $value('site_theme_color', '#4f46e5') }}"
+                                            name="site_theme_color" value="{{ $value('site_theme_color') }}"
+                                            placeholder="{{ config('seo.theme_color', '#DB2777') }}"
                                             pattern="^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" />
                                     </div>
                                     <div class="form-text">Warna bar browser di perangkat mobile.</div>

@@ -9,6 +9,7 @@ use App\Http\Middleware\SetRobotsTag;
 use App\Support\ErrorMessage;
 use Cog\Laravel\Ban\Http\Middleware\ForbidBannedUser;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -22,6 +23,7 @@ use Spatie\Permission\Middleware\RoleMiddleware;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -72,6 +74,13 @@ return Application::configure(basePath: dirname(__DIR__))
         // oleh middleware TrustProxies bawaan.
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+
+        // ID dari URL yang formatnya salah (mis. /admin/users/abc pada kolom
+        // uuid/bigint) membuat PostgreSQL melempar 22P02/22003. Itu kesalahan
+        // alamat, bukan kerusakan server, jadi tampilkan 404 alih-alih 500.
+        $exceptions->map(fn (QueryException $e) => in_array((string) $e->getCode(), ['22P02', '22003'], true)
+            ? new NotFoundHttpException('', $e)
+            : $e);
 
         // Akses ditolak dicatat sebagai event keamanan (tanpa data sensitif).
         // Memakai render() karena HttpException tidak pernah melewati report().

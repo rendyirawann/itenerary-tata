@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
+use PDOException;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -22,6 +24,16 @@ class ErrorPagesTest extends TestCase
             Route::get('/_test/crash', fn () => throw new RuntimeException('detail rahasia server'));
             Route::get('/_test/unprocessable', fn () => throw ValidationException::withMessages(['title' => 'Judul wajib diisi.']));
             Route::get('/_test/limited', fn () => abort(429, '', ['Retry-After' => 42]));
+            Route::get('/_test/bad-id', fn () => throw new QueryException(
+                'pgsql',
+                'select * from users where id = ?',
+                ['bukan-uuid'],
+                // PDO menyimpan SQLSTATE sebagai string di $code; tiru perilakunya.
+                new class('SQLSTATE[22P02]: Invalid text representation') extends PDOException
+                {
+                    protected $code = '22P02';
+                },
+            ));
         });
     }
 
@@ -49,6 +61,12 @@ class ErrorPagesTest extends TestCase
             ->assertStatus(500)
             ->assertSee('Terjadi Kesalahan')
             ->assertDontSee('detail rahasia server');
+    }
+
+    public function test_id_dengan_format_salah_menjadi_404_bukan_500(): void
+    {
+        $this->get('/_test/bad-id')->assertNotFound();
+        $this->getJson('/_test/bad-id')->assertNotFound()->assertJsonPath('status', 'error');
     }
 
     public function test_429_page_mentions_retry_after(): void

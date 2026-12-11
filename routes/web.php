@@ -141,20 +141,24 @@ Route::middleware(['auth', 'forbid-banned-user'])->group(function () {
         });
     });
 
-    Route::resource('/admin/my-profile', ProfileController::class);
-    Route::resource('/admin/my-security', SecurityController::class);
+    // Hanya aksi yang benar-benar ada di controller; sisanya dulu memicu 500.
+    Route::resource('/admin/my-profile', ProfileController::class)->only(['index', 'edit', 'update']);
+    Route::resource('/admin/my-security', SecurityController::class)->only(['index', 'edit', 'update']);
 
     Route::get('/admin/settings', [SettingController::class, 'index'])
         ->middleware('can:view_resources')
         ->name('settings.index');
 
     Route::middleware('can:view_resources')->group(function () {
-        Route::resource('/admin/users', UserController::class);
+        // Form tambah memakai modal di halaman index, jadi tidak ada aksi create.
+        Route::resource('/admin/users', UserController::class)->except(['create'])
+            ->where(['user' => '[0-9a-fA-F-]{36}']);
         Route::get('/admin/get-datauser', [UserController::class, 'getDataUsers'])->name('get-users');
         Route::get('/admin/get-user-show-log/{id}', [UserController::class, 'getLoginSession'])->name('get-user-show-log');
         Route::get('/admin/get-user-show-log-activity/{id}', [UserController::class, 'getActivity'])->name('get-user-show-log-activity');
 
-        Route::resource('/admin/roles', RoleController::class);
+        Route::resource('/admin/roles', RoleController::class)->except(['create'])
+            ->where(['role' => '[0-9]+']);
         Route::get('/admin/get-datarole', [RoleController::class, 'getDataRoles'])->name('get-datarole');
     });
 });

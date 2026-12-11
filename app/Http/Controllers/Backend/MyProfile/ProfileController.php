@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Backend\MyProfile;
 
+use App\Http\Controllers\Backend\MyProfile\Concerns\ResolvesOwnAccount;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\ActivityRecorder;
@@ -12,6 +13,8 @@ use Illuminate\Http\Response;
 
 class ProfileController extends Controller
 {
+    use ResolvesOwnAccount;
+
     public function __construct() {}
 
     /**
@@ -28,8 +31,7 @@ class ProfileController extends Controller
 
     public function edit($id)
     {
-        // Fetch the user with the related karyawan model
-        $user = User::findOrFail($id);
+        $user = $this->ownAccount($id);
 
         // Prepare the view with the user data and selected regions
         $html = view('backend.my_profile.profile.edit', [
@@ -41,6 +43,8 @@ class ProfileController extends Controller
 
     public function update(Request $request, $id)
     {
+        $user = $this->ownAccount($id);
+        $id = $user->getKey();
         $formattedTime = Carbon::now()->diffForHumans();
 
         // ===== VALIDASI =====
@@ -80,9 +84,6 @@ class ProfileController extends Controller
 
             DB::beginTransaction();
 
-            // Ambil data user
-            $user = User::findOrFail($id);
-
             // === SNAPSHOT OLD FULL ===
             $oldData = $user->toArray();
 
@@ -121,7 +122,7 @@ class ProfileController extends Controller
                 'error' => 'Terjadi kesalahan di aplikasi, hubungi Developer.',
                 'time' => $formattedTime,
                 'judul' => 'Aplikasi Error',
-                'errorMessage' => $e->getMessage(),
+                'errorMessage' => $this->debugMessage($e),
             ]);
         }
     }

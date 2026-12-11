@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Backend\MyProfile;
 
+use App\Http\Controllers\Backend\MyProfile\Concerns\ResolvesOwnAccount;
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Rules\MatchOldPassword;
 use App\Support\ActivityRecorder;
 use Auth;
@@ -14,6 +14,8 @@ use Illuminate\Http\Request;
 
 class SecurityController extends Controller
 {
+    use ResolvesOwnAccount;
+
     public function index(Request $request)
     {
         $akun = Auth::user();
@@ -21,9 +23,15 @@ class SecurityController extends Controller
         return view('backend.my_profile.security.index', compact('akun'));
     }
 
+    /** Ganti email & password akun sendiri tanpa {id} di URL (route `change.password`). */
+    public function store(Request $request)
+    {
+        return $this->update($request, (string) Auth::id());
+    }
+
     public function edit($id)
     {
-        $user = User::findOrFail($id);
+        $user = $this->ownAccount($id);
         $html = view('backend.my_profile.security.edit', compact('user'))->render();
 
         return response()->json(['html' => $html]);
@@ -31,6 +39,7 @@ class SecurityController extends Controller
 
     public function update(Request $request, $id)
     {
+        $user = $this->ownAccount($id);
         $formattedTime = Carbon::now()->diffForHumans();
 
         $validator = \Validator::make($request->all(), [
@@ -53,8 +62,6 @@ class SecurityController extends Controller
 
         try {
             DB::beginTransaction();
-
-            $user = User::findOrFail($id);
 
             // 📌 Simpan data lama untuk audit
             $old = $user->toArray();
@@ -88,7 +95,7 @@ class SecurityController extends Controller
                 'error' => 'Terjadi kesalahan di aplikasi, hubungi Developer.',
                 'time' => $formattedTime,
                 'judul' => 'Aplikasi Error',
-                'errorMessage' => $e->getMessage(),
+                'errorMessage' => $this->debugMessage($e),
             ]);
         }
     }

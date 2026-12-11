@@ -14,7 +14,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 - Halaman error mandiri 400–504 berbahasa Indonesia; format error JSON konsisten.
 - Anti-spam (honeypot, jebakan waktu, Turnstile opsional), refresh token CSRF, kanal log `security`.
 - Seeder Superadmin (Tata) yang membaca kredensial dari `.env`, plus `SampleTripSeeder` dari catatan perjalanan.
-- Feature test (39 test), Pint, Larastan level 5, ESLint + Prettier.
+- Feature test (49 test), Pint, Larastan level 5, ESLint + Prettier.
 - Dokumentasi: README, DEPLOYMENT, ARCHITECTURE, DATABASE, SECURITY.
 
 ### Diubah
@@ -26,3 +26,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 ### Keamanan
 - Dependency Composer diperbarui dalam batas versi: `composer audit` dari 131 advisory menjadi 0. `npm audit --omit=dev`: 0.
 - Password seeder bawaan template yang tertulis di kode dihapus.
+- Panel admin "akun saya" (profil, keamanan, avatar) hanya bisa membuka/mengubah akun milik sendiri; sebelumnya `{id}` di URL bisa diarahkan ke akun lain (IDOR, warisan template).
+- Nama file avatar memakai ekstensi dari isi file, bukan nama kiriman klien.
+- Detail exception di respons JSON panel admin hanya muncul saat `APP_DEBUG=true`.
+- Route resource admin yang menunjuk method tidak ada (mis. `/admin/users/create`) dibatasi, dan ID berformat salah kini 404, bukan 500.
+- Dependency dev npm (Vite, ws, launch-editor) ditambal; `npm audit` 0.

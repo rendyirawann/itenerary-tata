@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Backend\MyProfile;
 
+use App\Http\Controllers\Backend\MyProfile\Concerns\ResolvesOwnAccount;
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Support\ActivityRecorder;
 use Carbon\Carbon;
 use DB;
@@ -16,6 +16,8 @@ use Spatie\Activitylog\Models\Activity;
 
 class AccountController extends Controller
 {
+    use ResolvesOwnAccount;
+
     public function __construct() {}
 
     /**
@@ -29,12 +31,11 @@ class AccountController extends Controller
         return view('backend.my_profile.index');
     }
 
-    public function editAvatar($id, User $user)
+    public function editAvatar($id)
     {
-
         $html = view('backend.my_profile.change_pic',
             [
-                'user' => $user->findOrFail($id),
+                'user' => $this->ownAccount($id),
             ])->render();
 
         return response()->json(['html' => $html]);
@@ -42,6 +43,7 @@ class AccountController extends Controller
 
     public function updateAvatar(Request $request, $id)
     {
+        $user = $this->ownAccount($id);
         $formattedTime = Carbon::now()->diffForHumans();
 
         // ========================
@@ -64,8 +66,6 @@ class AccountController extends Controller
 
             DB::beginTransaction();
 
-            $user = User::findOrFail($id);
-
             // ===============================
             // FULL OLD SNAPSHOT
             // ===============================
@@ -82,7 +82,8 @@ class AccountController extends Controller
                 }
 
                 $file = $request->file('avatar');
-                $extension = $file->getClientOriginalExtension();
+                // Ekstensi dari isi file, bukan nama kiriman klien (cegah avatar.php).
+                $extension = $file->extension();
 
                 // Nama file aman & standar
                 $filename = 'avatar-' . $user->id . '-' . time() . '.' . $extension;
@@ -127,7 +128,7 @@ class AccountController extends Controller
                 'error' => 'Terjadi kesalahan di aplikasi, hubungi Developer.',
                 'time' => $formattedTime,
                 'judul' => 'Aplikasi Error',
-                'errorMessage' => $e->getMessage(),
+                'errorMessage' => $this->debugMessage($e),
             ], 500);
         }
     }

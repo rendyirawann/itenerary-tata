@@ -21,7 +21,7 @@ Tidak memakai COEP/COOP/CORP ketat agar aset & Safari tidak terblokir.
 
 | Risiko | Kontrol |
 |---|---|
-| A01 Broken Access Control | `TripPolicy` di setiap aksi; `scopeBindings()` untuk route bersarang; `trip_day_id`/`activity_id` divalidasi `exists` terbatas pada trip yang sama; panel admin memakai permission Spatie. Tes IDOR di `tests/Feature/TripTest.php`. |
+| A01 Broken Access Control | `TripPolicy` di setiap aksi; `scopeBindings()` untuk route bersarang; `trip_day_id`/`activity_id` divalidasi `exists` terbatas pada trip yang sama; panel admin memakai permission Spatie; halaman "akun saya" admin memakai `ResolvesOwnAccount` (hanya akun sendiri). Tes IDOR di `tests/Feature/TripTest.php` dan `tests/Feature/AdminAccountSecurityTest.php`; `RouteIntegrityTest` memastikan tidak ada route ke method yang hilang. |
 | A02 Cryptographic Failures | Password bcrypt; sesi terenkripsi (`SESSION_ENCRYPT=true`); cookie `Secure` di HTTPS; `APP_KEY` hanya di `.env`. |
 | A03 Injection | Eloquent/query builder dengan binding; tidak ada SQL mentah dari input; `{!! !!}` hanya untuk SVG/JSON-LD statis; `SanitizeInput` membuang tag HTML berbahaya; `BlockSuspiciousRequests` menolak URL/query berpola serangan (`SECURITY_BLOCK_SUSPICIOUS`). |
 | A04 Insecure Design | Ringkasan budget dihitung server; klaim atomik pengingat; pesan reset password generik (tidak membocorkan email terdaftar). |
