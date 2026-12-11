@@ -15,7 +15,7 @@
                 <ul class="breadcrumb breadcrumb-separatorless fw-semibold fs-7 my-0 pt-1">
                     <!--begin::Item-->
                     <li class="breadcrumb-item text-gray-700 fw-bold lh-1">
-                        <a href="index.html" class="text-white text-hover-primary">
+                        <a href="{{ route('dashboard') }}" class="text-white text-hover-primary" aria-label="Dashboard">
                             <i class="ki-outline ki-home text-gray-700 fs-6"></i>
                         </a>
                     </li>

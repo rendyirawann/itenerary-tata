@@ -78,5 +78,28 @@
     <x-flash />
     @stack('scripts')
     @include('partials._rt')
+
+    {{--
+        Jaring pengaman: bila skrip gagal dimuat (mis. sinyal lemah) halaman tidak
+        dibiarkan kosong. Gaya inline agar tetap rapi walau CSS juga gagal dimuat.
+    --}}
+    <div id="app-gagal" hidden role="alert"
+         style="position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:95;max-width:24rem;margin:0 auto;padding:16px;border-radius:24px;background:#fff;text-align:center;box-shadow:0 12px 40px rgba(219,39,119,.25);font-family:system-ui,-apple-system,sans-serif;color:#3b1029">
+        <p style="margin:0;font-weight:800">Halaman belum termuat sempurna 🥺</p>
+        <p style="margin:4px 0 12px;font-size:14px;color:#8a5a73">Mungkin sinyalnya lagi lemah. Coba muat ulang ya.</p>
+        <button type="button" onclick="location.reload()"
+                style="width:100%;min-height:48px;border:0;border-radius:16px;background:#db2777;color:#fff;font-size:16px;font-weight:800">
+            Muat ulang
+        </button>
+    </div>
+    <script>
+        window.addEventListener('load', function () {
+            setTimeout(function () {
+                if (!document.documentElement.hasAttribute('data-app-ready')) {
+                    document.getElementById('app-gagal').hidden = false;
+                }
+            }, 4000);
+        });
+    </script>
 </body>
 </html>

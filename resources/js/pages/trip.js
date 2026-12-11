@@ -2,6 +2,7 @@ import axios from 'axios';
 import { errorMessage, fieldErrors } from '../bootstrap';
 import { percent, rupiah, rupiahShort, timeRange } from '../lib/format';
 import { directionsLink, mapsLink } from '../lib/maps';
+import { storage } from '../lib/storage';
 
 /**
  * Halaman detail trip: jadwal per hari, kegiatan, centang selesai,
@@ -533,7 +534,7 @@ export default ({ trip, options, urls, initialDay = null }) => ({
         this.$store.toast.show(`⏰ ${a.title} — ${body}`, 'reminder', 10000);
 
         // Bila Web Push aktif, server sudah mengirim notifikasi sistem.
-        if (localStorage.getItem('it-push') === '1') return;
+        if (storage.get('it-push') === '1') return;
         if (!('Notification' in window) || Notification.permission !== 'granted') return;
 
         try {

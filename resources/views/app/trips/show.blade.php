@@ -189,7 +189,7 @@
                                         <div class="mb-3">
                                             <div class="mb-1.5 flex items-center justify-between">
                                                 <p class="text-sm font-extrabold text-brand-900">🧾 Pengeluaran</p>
-                                                <button type="button" class="text-sm font-extrabold text-brand-600" @click="newExpense(a)" x-show="trip.can.update">+ Catat</button>
+                                                <button type="button" class="-my-2 -mr-2 inline-flex min-h-10 items-center rounded-xl px-2.5 text-sm font-extrabold text-brand-600 hover:bg-brand-50" @click="newExpense(a)" x-show="trip.can.update">+ Catat</button>
                                             </div>
                                             <template x-for="e in a.expenses" :key="e.id">
                                                 <div class="flex items-center gap-1">

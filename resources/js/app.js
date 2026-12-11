@@ -11,6 +11,7 @@ import placeInput from './components/place-input';
 import push, { registerServiceWorker } from './components/push';
 import { registerConfirmDirective, registerStores } from './components/stores';
 import tripPage from './pages/trip';
+import { storage } from './lib/storage';
 
 registerStores(Alpine);
 registerConfirmDirective(Alpine);
@@ -48,7 +49,7 @@ Alpine.data('savedAccounts', () => ({
     accounts: [],
     init() {
         try {
-            this.accounts = JSON.parse(localStorage.getItem(this.key) || '[]').slice(0, 4);
+            this.accounts = JSON.parse(storage.get(this.key) || '[]').slice(0, 4);
         } catch {
             this.accounts = [];
         }
@@ -57,10 +58,10 @@ Alpine.data('savedAccounts', () => ({
         const value = String(identifier || '').trim();
         if (!value) return;
         const next = [value, ...this.accounts.filter((a) => a !== value)].slice(0, 4);
-        localStorage.setItem(this.key, JSON.stringify(next));
+        storage.set(this.key, JSON.stringify(next));
     },
     forget() {
-        localStorage.removeItem(this.key);
+        storage.remove(this.key);
         this.accounts = [];
     },
 }));
@@ -77,6 +78,9 @@ window.addEventListener('unhandledrejection', (event) => {
 
 window.Alpine = Alpine;
 Alpine.start();
+
+// Tanda untuk jaring pengaman di layouts/base: skrip berhasil jalan.
+document.documentElement.setAttribute('data-app-ready', '');
 
 // Service worker dipakai untuk notifikasi pengingat & ikon PWA.
 if (document.querySelector('meta[name="app-auth"]')) {

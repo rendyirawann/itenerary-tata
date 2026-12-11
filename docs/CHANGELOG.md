@@ -10,6 +10,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 - Tombol hapus yang mudah ditemukan untuk hari (di samping tombol ubah), tiap pengeluaran, dan trip (menu trip). Semua tetap lewat dialog konfirmasi.
 - Saran tempat saat mengetik **Tujuan** di form trip (Google Places bila `GOOGLE_MAPS_API_KEY` diisi, selain itu OpenStreetMap/Photon). Ketik manual tetap bisa.
 - Semua dropdown panel admin bisa dicari (select2), termasuk di dalam modal tambah/ubah user dan ban.
+- Jaring pengaman layar kosong: bila skrip gagal dimuat (mis. sinyal lemah), muncul kartu "Muat ulang" alih-alih halaman putih.
 
 ### Diubah
 - Saran lokasi bergaya Google Maps: ikon pin bulat, bagian yang cocok dengan ketikan ditebalkan, alamat abu-abu.
@@ -28,6 +29,10 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 - Kelola User: aksi Detail/Ubah/Hapus/Ban kini mengikuti permission. Sebelumnya hanya muncul untuk username `superadmin`, jadi akun Tata tidak melihat aksi apa pun.
 - Kelola User: akun sendiri tidak bisa dihapus (satuan maupun massal) agar pemilik tidak terkunci dari aplikasinya.
 - Kelola User: filter role sekarang benar-benar menyaring (dulu mengirim ID padahal server mencocokkan nama role).
+- Safari dengan "Blokir Semua Cookie": akses `localStorage` yang melempar error tidak lagi mengganggu halaman.
+- Safari iPhone tidak lagi memperbesar halaman saat kolom isian panel admin disentuh (font input minimal 16px di layar HP).
+- Tombol kecil diperbesar agar mudah disentuh: pilihan nominal cepat (50 rb, 1 jt, …) dan "+ Catat" pengeluaran.
+- Ikon beranda di breadcrumb Kelola User & Role mengarah ke `index.html` (404); kini ke dashboard.
 
 ## [1.0.0] — 2026-12-11
 

@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { storage } from '../lib/storage';
 
 /**
  * Pengingat lewat Web Push (muncul walau aplikasi ditutup).
@@ -49,8 +50,8 @@ export default ({ vapidKey, storeUrl, destroyUrl } = {}) => ({
 
     /** Dipakai halaman trip agar tidak menampilkan notifikasi ganda. */
     remember() {
-        if (this.subscribed) localStorage.setItem('it-push', '1');
-        else localStorage.removeItem('it-push');
+        if (this.subscribed) storage.set('it-push', '1');
+        else storage.remove('it-push');
     },
 
     async enable() {

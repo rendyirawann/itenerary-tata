@@ -72,3 +72,21 @@
         display: none !important;
     }
 }
+
+/* Safari iOS memperbesar (zoom) halaman saat input di bawah 16px disentuh.
+   Di layar HP, semua kolom isian panel admin dibuat minimal 16px. */
+@media (max-width: 991.98px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    select,
+    textarea,
+    .select2-search__field {
+        font-size: 16px !important;
+    }
+
+    /* Area sentuh tautan breadcrumb diperbesar tanpa menggeser tata letak. */
+    .breadcrumb .breadcrumb-item > a {
+        display: inline-block;
+        padding: 8px;
+        margin: -8px;
+    }
+}

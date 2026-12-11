@@ -17,9 +17,9 @@
         <input type="hidden" name="{{ $name }}" :value="amount ?? ''" />
     @endif
     @if ($presets)
-        <div class="mt-2 flex flex-wrap gap-1.5">
+        <div class="mt-2 flex flex-wrap gap-2">
             @foreach ($presets as $preset)
-                <button type="button" class="chip hover:bg-brand-100" @click="preset({{ (int) $preset }})">
+                <button type="button" class="chip min-h-9 px-3.5 text-sm hover:bg-brand-100" @click="preset({{ (int) $preset }})">
                     {{ $preset >= 1000000 ? rtrim(rtrim(number_format($preset / 1000000, 1, ',', '.'), '0'), ',') . ' jt' : number_format($preset / 1000, 0, ',', '.') . ' rb' }}
                 </button>
             @endforeach
